@@ -35,11 +35,14 @@ Outputs are generated in:
 
 ---
 
-## 3. Importing & Debugging in SoftConsole v2022.2 GUI
+## 3. Opening & Debugging in SoftConsole v2022.2 GUI
 
-1. Open **SoftConsole v2022.2** with any fresh or existing workspace directory.
-2. Choose **File -> Import... -> General -> Existing Projects into Workspace** -> **Next**.
-3. Browse to `<repo_root>\src\softconsole\cv32e40x-cpu-selftest`.
-4. Leave **"Copy projects into workspace" UNCHECKED** and click **Finish**.
-5. Connect your programmed board via Embedded FlashPro / JTAG and launch **Run -> Debug Configurations... -> GDB OpenOCD Debugging -> `cv32e40x-cpu-selftest hw debug`**.
-6. Click **Resume (F8)**, wait `< 1 second` (~45 ms total runtime), click **Suspend**, and inspect `g_selftest_report`, `g_fabric_test_report`, and `g_benchmark_report` in the **Expressions** view.
+- **Fastest (Ready-Made Workspace):** After running `.\build.bat` or `.\build.bat ONLY_SC`, launch **SoftConsole v2022.2** and point the workspace launcher directly to **`<repo_root>\sc_workspace`**. `cv32e40x-cpu-selftest` is already imported, indexed, and compiled—and your GUI breakpoints, window layout, and **Expressions** view are preserved across subsequent CLI builds.
+- **Alternative (Import into Your Own Custom Workspace):**
+  1. Open **SoftConsole v2022.2** with any workspace directory.
+  2. Choose **File -> Import... -> General -> Existing Projects into Workspace** -> **Next**.
+  3. Browse to `<repo_root>\src\softconsole\cv32e40x-cpu-selftest`, leave **"Copy projects into workspace" UNCHECKED**, and click **Finish**.
+
+### Running on Hardware
+1. Connect your programmed board via Embedded FlashPro / JTAG and launch **Run -> Debug Configurations... -> GDB OpenOCD Debugging -> `cv32e40x-cpu-selftest hw debug`**.
+2. Click **Resume (F8)**, wait `< 1 second` (~45 ms total runtime), click **Suspend**, and inspect `g_selftest_report`, `g_fabric_test_report`, and `g_benchmark_report` in the **Expressions** view.

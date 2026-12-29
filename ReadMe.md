@@ -65,5 +65,6 @@ cv32e40x_pf_refdes/
 │   ├── hdl/                   # PolarFire CPU subsystem, MACC_PA M-ext, AXI4->APB3 & IRQ/LSRAM RTL
 │   ├── constraints/           # Board I/O PDCs & shared 30 MHz JTAG CDC SDC
 │   └── softconsole/           # Portable cv32e40x_hal (fw/) & cv32e40x-cpu-selftest CDT project
-└── build/                     # Generated Libero .prjx project & headless workspace (git-ignored)
+├── build/                     # Generated Libero .prjx hardware project (git-ignored)
+└── sc_workspace/              # Generated SoftConsole workspace, ready to open in GUI (git-ignored)
 ```

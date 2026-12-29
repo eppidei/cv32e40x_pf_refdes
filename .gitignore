@@ -1,4 +1,5 @@
 build/
+sc_workspace/
 scripts/pkgIndex.tcl
 *.prjx
 *.log
