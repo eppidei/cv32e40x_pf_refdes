@@ -1,86 +1,77 @@
-# OpenHW CV32E40X PolarFire MPF300 Splash Kit Reference Design (`cv32e40x_pf_refdes`)
+# OpenHW CV32E40X PolarFire & PolarFire SoC Reference Design (`cv32e40x_pf_refdes`)
 
-Hardware-verified **OpenHW Group CV32E40X** (`RV32IMC` + `Zicsr` + `Zifencei` + `Zihpm`) reference design on the **Microchip PolarFire MPF300 Splash Kit** (`MPF300T-1FCG484E`, `1.05V`, `108 MHz`), built and managed end-to-end with **LiberoScript** and **SoftConsole v2022.2** headless CLI automation.
+Multi-board **OpenHW Group CV32E40X** (`RV32IMC` + `Zicsr` + `Zifencei` + `Zihpm`) reference design family for **Microchip PolarFire** and **PolarFire SoC** evaluation kits (**3 boards × 2 M-extension flavours = 6 configurations**), automated end-to-end with **LiberoScript** and **SoftConsole v2022.2** headless CLI compilation.
 
 ---
 
-## 1. System Architecture & Memory Map (`CPU_SYS_SPLASH`)
+## 1. Supported Boards, SmartDesigns & `BuildCfg` Targets
 
-- **Clock & Reset:** `50 MHz` Splash Kit reference oscillator (`H7` `REF_CLK_0`) -> `PF_CCC_SPLASH_FAST` PLL -> **`108 MHz`** fabric clock (`+1.630 ns` multi-corner setup slack / `133.4 MHz` $F_{\max}$), coordinated by `PF_INIT_MONITOR_C0` and `CORERESET_PF_C0` (`EXT_RST_N` push-button `E13`).
+All 6 SmartDesigns share the exact same memory map, CPU subsystem, AXI4/APB3 bridges, and 16-Fast-IRQ/Timer/LSRAM verification peripheral, differing only in board reference clock / Init Monitor and M-extension implementation (**`108 MHz` PolarFire `4x MACC_PA` Fast M-Ext** vs. **`78 MHz` Original Behavioral M-Ext** via `CV32E40X_ORIG_MULDIV`):
+
+| Target Board | Device (`1.05V`, `-1`) | Ref Clock | Flavour | Top SmartDesign | Config File (`src/`) | CLI Command |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **MPF300 Splash Kit** *(Default)* | `MPF300T-1FCG484E` | `50 MHz` (`H7`) | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_SPLASH` | `BuildCfg.tcl` / `BuildCfg_mpf300_splash.tcl` | `.\build.bat` |
+| **MPF300 Splash Kit** | `MPF300T-1FCG484E` | `50 MHz` (`H7`) | Original Behavioral (`78 MHz`) | `CPU_SYS_SPLASH_ORIG` | `BuildCfg_mpf300_splash_orig.tcl` | `.\build.bat cfg:BuildCfg_mpf300_splash_orig` |
+| **MPF300 Video Kit** | `MPF300T-1FCG1152E` | `27 MHz` (`AH24`) | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_VIDEO` | `BuildCfg_mpf300_video.tcl` | `.\build.bat cfg:BuildCfg_mpf300_video` |
+| **MPF300 Video Kit** | `MPF300T-1FCG1152E` | `27 MHz` (`AH24`) | Original Behavioral (`78 MHz`) | `CPU_SYS_VIDEO_ORIG` | `BuildCfg_mpf300_video_orig.tcl` | `.\build.bat cfg:BuildCfg_mpf300_video_orig` |
+| **MPFS250 SoC Video Kit** \* | `MPFS250TS-1FCG1152I` | `148.5 MHz` (`AF29`/`AF30`) | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS` | `BuildCfg_mpfs250_video.tcl` | `.\build.bat cfg:BuildCfg_mpfs250_video` |
+| **MPFS250 SoC Video Kit** \* | `MPFS250TS-1FCG1152I` | `148.5 MHz` (`AF29`/`AF30`) | Original Behavioral (`78 MHz`) | `CPU_SYS_ORIG` | `BuildCfg_mpfs250_video_orig.tcl` | `.\build.bat cfg:BuildCfg_mpfs250_video_orig` |
+
+> \* *Note:* `MPFS250TS` requires a Libero Gold/Platinum license; all four `MPF300T` configurations build under the free Libero Silver (`ACTEL_BASESOC`) license.
+
+---
+
+## 2. System Architecture & Memory Map
+
 - **Processor Subsystem (`cv32e40x_pf_top`):**
-  - OpenHW **CV32E40X** core with PolarFire-optimized **`4x MACC_PA` Fast Multiplier** & **Pipelined Divider** (`cv32e40x_mult.sv`, `cv32e40x_div.sv`) and `ICB_CLKINT` clock gate (`cv32e40x_clock_gate.sv`).
+  - OpenHW **CV32E40X** core with selectable **`4x MACC_PA` Fast Multiplier & Pipelined Divider** (`108 MHz`) or **Original Upstream Behavioral Multiplier & Divider** (`78 MHz`, `+define+CV32E40X_ORIG_MULDIV`), plus `ICB_CLKINT` clock gate (`cv32e40x_clock_gate.sv`).
   - Dual `OBI -> AXI4` master bridges (`M_AXI_INSTR` & `M_AXI_DATA`, `cv32e40x_obi_to_axi4.sv`).
-  - Internal **RISC-V Debug Specification v0.13.2** JTAG DTM & Program-Buffer Debug Module (`0xF000_0000`, `cv32e40x_jtag_dtm.sv`, `cv32e40x_debug_module.sv`) wired to `COREJTAGDEBUG_C0` (`UJTAG`, constrained up to `30 MHz` `TCK`).
+  - Internal **RISC-V Debug Specification v0.13.2** JTAG DTM & Program-Buffer Debug Module (`0xF000_0000`) connected to `COREJTAGDEBUG_C0` (`UJTAG`, constrained up to `30 MHz` `TCK` via `cv32e40x_jtag_cdc.sdc`).
   - Internal **64-bit CLINT** (`0x0200_0000`, `MSIP`, `MTIMECMP`, `MTIME`, runtime `MTIME_PRESCALER`).
-- **AXI4 & APB3 Interconnects and Peripherals:**
-  - `0x8000_0000 .. 0x8000_7FFF`: `PF_SRAM_AHBL_AXI_C0` (**32 KB** zero-wait-state AXI4 LSRAM for code, stack, and self-test/benchmark data).
+- **AXI4 & APB3 Memory Map:**
+  - `0x8000_0000 .. 0x8000_7FFF`: `PF_SRAM_AHBL_AXI_C0` (**32 KB** zero-wait-state AXI4 LSRAM).
   - `0x7000_0000 .. 0x7FFF_FFFF`: `cv32e40x_axi4_to_apb3` direct AXI4-to-APB3 bridge -> `COREAPB3_C0` (`28`-bit window, `16 MB` slots).
   - `0x7700_0000 .. 0x77FF_FFFF` (`CoreAPB3` Slot 7): `cv32e40x_fab_irq_lsram_periph` (**16 Fast Fabric Interrupts `irq_i[31:16]` + `MEIP` `irq_i[11]` + Periodic Timer + Autonomous Dual-Port `RAM1K20` 1 KB LSRAM Frame Producer**).
 
 ---
 
-## 2. Repository Structure
+## 3. Pinned External Repositories (`ext_repos/`)
 
-```text
-cv32e40x_pf_refdes/
-├── build.bat / build.sh             # Turnkey headless CLI build launchers (no GUI required)
-├── scripts/                         # LiberoScript automation subtree (LiberoProject.tcl, LiberoUtils.tcl)
-├── ext_repos/                       # External Git subtrees (auto-fetched on first build if missing)
-│   ├── cv32e40x/                    # OpenHW Group upstream CV32E40X RTL
-│   └── platform/                    # Microchip Mi-V Platform HAL & FPGA IP drivers
-├── src/
-│   ├── BuildCfg.tcl                 # Declarative Splash Kit FPGA + ext_repos + SoftConsole configuration
-│   ├── CPU_SYS_SPLASH_recursive.tcl # Bottom-up Libero SmartDesign hierarchy builder
-│   ├── hdl_source.tcl               # Links upstream CV32E40X & PolarFire porting RTL via env vars
-│   ├── components/                  # Exported SmartDesign, DirectCore/SgCore, and HDL+ core Tcl scripts
-│   ├── hdl/                         # PolarFire CPU wrapper, MACC_PA M-ext, AXI4-to-APB3 & 16-IRQ/LSRAM RTL
-│   ├── constraints/                 # Splash Kit I/O PDC & 30 MHz JTAG CDC SDC constraints
-│   └── softconsole/
-│       ├── fw/                      # Drop-in cv32e40x_hal + Mi-V compatibility shim
-│       └── cv32e40x-cpu-selftest/   # 12-suite CPU self-test, APB/16-IRQ/LSRAM test & 6-kernel benchmark
-└── build/                           # Generated Libero project & headless SoftConsole workspace (git-ignored)
-```
+For deterministic, bit-reproducible builds, `ext_repos` entries in every `BuildCfg*.tcl` are pinned to the exact hardware-verified upstream commit SHAs (pulled as Git subtrees by default):
+
+- `ext_repos/cv32e40x`: `https://github.com/openhwfoundation/cv32e40x.git` @ **`d952cd63bc1b4eb58cd893c28ef8283c781e345e`**
+- `ext_repos/platform`: `https://github.com/Mi-V-Soft-RISC-V/platform.git` @ **`4f72a3df85bd8456cab07cbcb6e6eed63f4950e9`**
 
 ---
 
-## 3. Turnkey CLI Build (No Libero or SoftConsole GUI Required)
+## 4. Turnkey CLI Build Examples (No GUI Required)
 
-Run directly from **Command Prompt** or **PowerShell** in the repository root (do **not** pass the legacy `SPLASHKIT` flag, as `src/BuildCfg.tcl` already configures the Splash Kit at `1.05V` with `io_mpf300_splash_kit.pdc`):
+Run directly from **Command Prompt** or **PowerShell** in the repository root:
 
 ```powershell
-# Full turnkey build: syncs ext_repos subtrees -> creates Libero project -> Synth -> P&R -> Timing -> Bitstream -> SoftConsole Debug & Release ELFs/HEXs
+# Default full build (MPF300 Splash Kit, 108 MHz Fast 4x MACC_PA + SoftConsole ELFs/HEXs)
 .\build.bat
 
-# Fast project & firmware setup only (skips Synth / P&R / Bitstream)
-.\build.bat SKIP_BUILD SKIP_PROG
+# Build another board or M-extension flavour via cfg:<BuildCfgName>
+.\build.bat cfg:BuildCfg_mpf300_splash_orig
+.\build.bat cfg:BuildCfg_mpf300_video
+.\build.bat cfg:BuildCfg_mpf300_video_orig
+.\build.bat cfg:BuildCfg_mpfs250_video
+.\build.bat cfg:BuildCfg_mpfs250_video_orig
 
-# Rebuild SoftConsole firmware only (skips FPGA project & build stages)
+# Fast project & firmware setup only (skips Synth / P&R / Bitstream)
+.\build.bat cfg:BuildCfg_mpf300_video SKIP_BUILD SKIP_PROG
+
+# Rebuild SoftConsole firmware headlessly only (Debug & Release .elf/.hex)
 .\build.bat ONLY_SC
 
-# Pull latest upstream commits for ext_repos subtrees during build
+# Re-sync ext_repos subtrees to their pinned commit SHAs
 .\build.bat UPDATE_EXT_REPOS
 ```
 
-> **Optional environment overrides:** Set `LIBERO_BIN` (defaults to auto-detecting `C:\Microchip\Libero_SoC_2025.1\Libero_SoC\Designer\bin\libero.exe`) or `SC_INSTALL_DIR` (defaults to auto-detecting `C:\Microchip\SoftConsole-v2022.2-*`) if your tools are installed in a non-standard directory.
-
 ---
 
-## 4. Interactive SoftConsole & Libero GUI Usage
+## 5. Interactive Libero & SoftConsole GUI Usage
 
-- **Libero SoC 2025.1 GUI:** After running `.\build.bat` (or `.\build.bat SKIP_BUILD SKIP_PROG`), open `build/cv32e40x_mpf300_splash.prjx` directly in Libero SoC, or execute `scripts/LiberoProject.tcl` via **Project -> Execute Script...**.
-- **SoftConsole v2022.2 GUI:** Open any workspace in SoftConsole, select **File -> Import... -> General -> Existing Projects into Workspace**, browse to `src/softconsole/cv32e40x-cpu-selftest` (leave *"Copy projects into workspace"* **unchecked**), and launch **`cv32e40x-cpu-selftest hw debug`** to run and inspect `g_selftest_report` (`0xC0FFEE00`), `g_fabric_test_report` (`0xFAB10000`), and `g_benchmark_report` (`0xBE4C0000`) on the Splash Kit over Embedded FlashPro.
-
----
-
-## 5. LiberoScript Subtree Maintenance
-
-```powershell
-# Recreate empty git-ignored workspace folders after a fresh clone
-C:\prj_new\LiberoManifest\LiberoManifest.bat --tree
-
-# Pull latest LiberoScript updates into scripts/
-git subtree pull --prefix scripts C:/prj_new/LiberoScript main --squash
-
-# Push local scripts/ improvements back to LiberoScript
-git subtree push --prefix scripts C:/prj_new/LiberoScript main
-```
+- **Libero SoC 2025.1 GUI:** Open the generated `build/<project_name>.prjx` after running `.\build.bat`, or run `scripts/LiberoProject.tcl` inside Libero via **Project -> Execute Script...** (passing e.g. `cfg:BuildCfg_mpf300_video` in the arguments box to switch target board/flavour).
+- **SoftConsole v2022.2 GUI:** Import `src/softconsole/cv32e40x-cpu-selftest` (**File -> Import... -> Existing Projects into Workspace**, leave *"Copy projects into workspace"* **unchecked**) and launch **`cv32e40x-cpu-selftest hw debug`** to inspect `g_selftest_report` (`0xC0FFEE00`), `g_fabric_test_report` (`0xFAB10000`), and `g_benchmark_report` (`0xBE4C0000`).

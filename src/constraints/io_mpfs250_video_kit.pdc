@@ -1,0 +1,38 @@
+# ==============================================================================
+# Microchip I/O Physical Design Constraints (PDC)
+# Target Board : PolarFire SoC Video Kit (MPFS250-VIDEO-KIT / AN4723)
+# Family / Die : PolarFireSoC / MPFS250TS / Package: FCG1152 / 1.05V / IND
+# Top Modules  : CPU_SYS (Fast 4x MACC_PA) & CPU_SYS_ORIG (Behavioral)
+# ==============================================================================
+# BOARD CLOCK & RESET NOTES (verified against mpfs_an4723_v2025p1_df_new):
+#   1. Reference Clock (REF_CLK_PAD_P = AF29, REF_CLK_PAD_N = AF30, 148.5 MHz):
+#      Matches Microchip AN4723 reference design (CLOCKS_AND_RESETS ->
+#      PF_XCVR_REF_CLK_C0:FAB_REF_CLK -> PF_CCC:REF_CLK_0 at 148.5 MHz).
+#      Uses dedicated differential transceiver reference clock pads AF29/AF30.
+#
+#   2. Reset Architecture:
+#      Matches AN4723 CLOCKS_AND_RESETS: CORERESET_PF_C0 is driven by
+#      PFSOC_INIT_MONITOR_C0 (FABRIC_POR_N + DEVICE_INIT_DONE) and PF_CCC
+#      PLL_LOCK_0, with board hardware reset via pushbutton SW4 (DEVRST_N, G9)
+#      and JTAG debug reset via OpenOCD / SoftConsole ndmreset.
+#
+#   3. JTAG Debug Ports (TCK, TMS, TDI, TDO, TRSTB):
+#      Bound automatically to the dedicated hardware JTAG pads via COREJTAGDEBUG
+#      (UJTAG macro); constrained at 30 MHz in cv32e40x_jtag_cdc.sdc.
+# ==============================================================================
+
+set_io -port_name {REF_CLK_PAD_N} \
+    -pin_name AF30                \
+    -DIRECTION INPUT
+
+set_io -port_name {REF_CLK_PAD_P} \
+    -pin_name AF29                \
+    -DIRECTION INPUT
+
+# ------------------------------------------------------------------------------
+# Optional MPFS250-VIDEO-KIT Peripherals (Reference from mpfs_an4723)
+# ------------------------------------------------------------------------------
+# set_io -port_name {LED3} -pin_name AP28 -fixed true -io_std LVCMOS12 -DIRECTION OUTPUT
+# set_io -port_name {LED4} -pin_name AP29 -fixed true -io_std LVCMOS12 -DIRECTION OUTPUT
+# set_io -port_name {RX}   -pin_name C7   -fixed true -io_std LVCMOS33 -DIRECTION INPUT
+# set_io -port_name {TX}   -pin_name B7   -fixed true -io_std LVCMOS33 -DIRECTION OUTPUT

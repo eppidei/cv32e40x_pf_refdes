@@ -1,19 +1,15 @@
 # ==============================================================================
 # Microchip Libero SoC Automation Framework (v2.6)
-# Project     : OpenHW CV32E40X PolarFire MPF300 Splash Kit Reference Design
-# File        : src/BuildCfg.tcl
+# Target      : MPF300 Splash Kit — Fast 4x MACC_PA Flavour (DEFAULT BuildCfg)
+# Top Module  : CPU_SYS_SPLASH (50 MHz REF_CLK_0 H7 -> 108 MHz Fabric Clock)
+# Device      : PolarFire MPF300T-1FCG484E @ 1.05V
+# Usage       : .\build.bat
 #
 # SYNTAX RULES:
-#   1. Place '#' comments on their own line (do NOT place inline '#' comments
-#      at the end of a key/value line).
-#   2. Always use forward slashes '/' in paths inside quotes (e.g. "C:/MyPath").
-#   3. Leave optional scalar fields as "" and optional list fields as {}.
-#   4. Fields marked [MANDATORY] must keep a valid non-empty value.
+#   1. Place '#' comments on their own line (no inline '#' comments).
+#   2. Always use forward slashes '/' in paths inside quotes.
 # ==============================================================================
 
-# ------------------------------------------------------------------------------
-# LOGGING & DIAGNOSTICS
-# ------------------------------------------------------------------------------
 logging {
     debug            0
     logfile          "./BuildLog.txt"
@@ -21,9 +17,6 @@ logging {
     trace_procs      1
 }
 
-# ------------------------------------------------------------------------------
-# PORTABLE OS ENVIRONMENT VARIABLES
-# ------------------------------------------------------------------------------
 environment {
     persist_os 1
     vars {
@@ -32,19 +25,15 @@ environment {
     }
 }
 
-# ------------------------------------------------------------------------------
-# PROJECT IDENTIFICATION & VERSION CHECK
-# ------------------------------------------------------------------------------
 project {
-    name           "cv32e40x_mpf300_splash"
-    top_level      "CPU_SYS_SPLASH"
-    vault_location ""
-    version_tested "2025.1"
+    name            "cv32e40x_mpf300_splash"
+    top_level       "CPU_SYS_SPLASH"
+    only_active_top 1
+    recursive_tops  {}
+    vault_location  ""
+    version_tested  "2025.1"
 }
 
-# ------------------------------------------------------------------------------
-# TARGET FPGA / SOC DEVICE SETTINGS (MPF300 Splash Kit @ 1.05V, 108 MHz)
-# ------------------------------------------------------------------------------
 device {
     family                  "PolarFire"
     die                     "MPF300T"
@@ -62,9 +51,6 @@ device {
     sys_ctrl_suspend_mode   0
 }
 
-# ------------------------------------------------------------------------------
-# DESIGN CONSTRAINTS (LINKED IN-PLACE FROM src/constraints)
-# ------------------------------------------------------------------------------
 constraints {
     mode      "link"
     derive    1
@@ -77,17 +63,11 @@ constraints {
     }
 }
 
-# ------------------------------------------------------------------------------
-# POLARFIRE SOC (MSS & HSS GIT SUBTREE - NOT USED ON MPF300)
-# ------------------------------------------------------------------------------
 soc {
     mss_cfg ""
     hss_tag ""
 }
 
-# ------------------------------------------------------------------------------
-# EXTERNAL GIT REPOSITORIES (FETCHED INTO ../ext_repos/<name>, SUBTREE DEFAULT)
-# ------------------------------------------------------------------------------
 ext_repos {
     base_dir     "ext_repos"
     default_mode "subtree"
@@ -96,6 +76,7 @@ ext_repos {
             name   "cv32e40x"
             url    "https://github.com/openhwfoundation/cv32e40x.git"
             ref    "master"
+            commit "d952cd63bc1b4eb58cd893c28ef8283c781e345e"
             mode   "subtree"
             squash 1
         }
@@ -103,15 +84,13 @@ ext_repos {
             name   "platform"
             url    "https://github.com/Mi-V-Soft-RISC-V/platform.git"
             ref    "main"
+            commit "4f72a3df85bd8456cab07cbcb6e6eed63f4950e9"
             mode   "subtree"
             squash 1
         }
     }
 }
 
-# ------------------------------------------------------------------------------
-# HEADLESS SOFTCONSOLE (ECLIPSE CDT) FIRMWARE BUILD
-# ------------------------------------------------------------------------------
 softconsole {
     enable      1
     install_dir ""
@@ -126,9 +105,6 @@ softconsole {
     }
 }
 
-# ------------------------------------------------------------------------------
-# EDA TOOL PARAMETER OVERRIDES
-# ------------------------------------------------------------------------------
 tools {
     synthesize {
         active_implementation      ""
@@ -194,9 +170,6 @@ tools {
     }
 }
 
-# ------------------------------------------------------------------------------
-# BUILD FLOW EXECUTION & CUSTOM TCL USER HOOKS
-# ------------------------------------------------------------------------------
 flow {
     commands {
         SYNTHESIZE

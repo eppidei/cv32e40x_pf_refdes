@@ -1,0 +1,52 @@
+# ==============================================================================
+# Microchip I/O Physical Design Constraints (PDC)
+# Target Board : PolarFire Video and Imaging Kit (MPF300-VIDEO-KIT / AN5270)
+# Family / Die : PolarFire / MPF300T (or MPF300TS) / Package: FCG1152 / 1.05V
+# Top Modules  : CPU_SYS_VIDEO (Fast 4x MACC_PA) & CPU_SYS_VIDEO_ORIG (Behavioral)
+# ==============================================================================
+# BOARD CLOCK & RESET NOTES (verified against mpf_an5270_v2025p1_df & UG0856):
+#   1. Reference Clock (CLK_IN -> Pin AH24, 27 MHz, Bank 1 LVCMOS18):
+#      Matches Microchip AN5270 reference design (Clocks_and_Resets / PF_CCC_C0).
+#      Drives dedicated PF_CCC_VIDEO_FAST (27 MHz -> max Fast M-Ext frequency)
+#      and PF_CCC_VIDEO_ORIG (27 MHz -> max Behavioral M-Ext frequency).
+#      (Alternative 50 MHz MEMS oscillator X4 is also available on pin AL26.)
+#
+#   2. External Reset (EXT_RST_N -> Pin AL27, SW3 Active-Low User Fabric Reset):
+#      Pin AL27 (Bank 1 = 1.8V LVCMOS18) is active-low pushbutton SW3 (UG0856).
+#      SW5 (pin L15, DEVRST_N) also resets the full device + fabric POR.
+#
+#   3. JTAG Debug Ports (TCK, TMS, TDI, TDO, TRSTB):
+#      Bound automatically to the dedicated hardware JTAG pads via COREJTAGDEBUG
+#      (UJTAG macro); constrained at 30 MHz in cv32e40x_jtag_cdc.sdc.
+# ==============================================================================
+
+set_iobank -bank_name Bank4  \
+    -vcci 2.50               \
+    -fixed true              \
+    -update_iostd true
+
+# On-board 27 MHz Oscillator (AN5270 CLK_IN) -> Bank 1 (1.8V LVCMOS18)
+set_io -port_name {CLK_IN}     \
+    -pin_name AH24             \
+    -fixed true                \
+    -io_std LVCMOS18           \
+    -DIRECTION INPUT
+
+# User Fabric Reset Pushbutton SW3 (Active-Low, UG0856 Table 8) -> Bank 1 (1.8V)
+set_io -port_name {EXT_RST_N}  \
+    -pin_name AL27             \
+    -fixed true                \
+    -io_std LVCMOS18           \
+    -DIRECTION INPUT
+
+# ------------------------------------------------------------------------------
+# Optional MPF300-VIDEO-KIT Peripherals (Reference from mpf_an5270)
+# ------------------------------------------------------------------------------
+# set_io -port_name {LED1} -pin_name G17  -fixed true -io_std LVCMOS18 -DIRECTION OUTPUT
+# set_io -port_name {LED2} -pin_name K23  -fixed true -io_std LVCMOS18 -DIRECTION OUTPUT
+# set_io -port_name {LED3} -pin_name L23  -fixed true -io_std LVCMOS18 -DIRECTION OUTPUT
+# set_io -port_name {LED4} -pin_name B25  -fixed true -io_std LVCMOS18 -DIRECTION OUTPUT
+# set_io -port_name {SW1}  -pin_name AK20 -fixed true -io_std LVCMOS18 -DIRECTION INPUT
+# set_io -port_name {SW2}  -pin_name AM27 -fixed true -io_std LVCMOS18 -DIRECTION INPUT
+# set_io -port_name {RX}   -pin_name AL24 -fixed true -io_std LVCMOS18 -DIRECTION INPUT
+# set_io -port_name {TX}   -pin_name AL23 -fixed true -io_std LVCMOS18 -DIRECTION OUTPUT
