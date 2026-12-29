@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>cv32e40x-cpu-selftest</name>
+	<comment>CV32E40X PolarFire Bare-Metal CPU Self-Test (SoftConsole In-Place Project)</comment>
+	<projects>
+	</projects>
+	<buildSpec>
+		<buildCommand>
+			<name>org.eclipse.cdt.managedbuilder.core.genmakebuilder</name>
+			<triggers>clean,full,incremental,</triggers>
+			<arguments>
+			</arguments>
+		</buildCommand>
+		<buildCommand>
+			<name>org.eclipse.cdt.managedbuilder.core.ScannerConfigBuilder</name>
+			<triggers>full,incremental,</triggers>
+			<arguments>
+			</arguments>
+		</buildCommand>
+	</buildSpec>
+	<natures>
+		<nature>org.eclipse.cdt.core.cnature</nature>
+		<nature>org.eclipse.cdt.managedbuilder.core.managedBuildNature</nature>
+		<nature>org.eclipse.cdt.managedbuilder.core.ScannerConfigNature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>src/fw</name>
+			<type>2</type>
+			<locationURI>CV32E40X_FW_LOC</locationURI>
+		</link>
+		<link>
+			<name>src/platform</name>
+			<type>2</type>
+			<locationURI>MIV_PLATFORM_LOC</locationURI>
+		</link>
+	</linkedResources>
+	<variableList>
+		<variable>
+			<name>CV32E40X_FW_LOC</name>
+			<value>$%7BPARENT-1-PROJECT_LOC%7D/fw</value>
+		</variable>
+		<variable>
+			<name>MIV_PLATFORM_LOC</name>
+			<value>$%7BPARENT-3-PROJECT_LOC%7D/ext_repos/platform</value>
+		</variable>
+	</variableList>
+</projectDescription>
