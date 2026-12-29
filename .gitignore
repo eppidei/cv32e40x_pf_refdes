@@ -1,0 +1,16 @@
+build/
+scripts/pkgIndex.tcl
+*.prjx
+*.log
+*.Log
+BuildLog.txt
+*.jou
+*.dmp
+src/MSS/*.cxz
+src/MSS/*.xml
+src/MSS/*.html
+src/softconsole/*/*-debug/
+src/softconsole/*/*-release/
+src/softconsole/*/Debug/
+src/softconsole/*/Release/
+*.bak
