@@ -1,4 +1,4 @@
-﻿# Exporting Component Description of PFSOC_INIT_MONITOR_C0 to TCL
+# Exporting Component Description of PFSOC_INIT_MONITOR_C0 to TCL
 # Family: PolarFireSoC
 # Part Number: MPFS250TS-1FCG1152I
 # Create and Configure the core component PFSOC_INIT_MONITOR_C0

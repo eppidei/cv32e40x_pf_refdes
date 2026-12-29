@@ -1,4 +1,4 @@
-﻿# Exporting Component Description of PF_XCVR_REF_CLK_C0 to TCL
+# Exporting Component Description of PF_XCVR_REF_CLK_C0 to TCL
 # Family: PolarFireSoC
 # Part Number: MPFS250TS-1FCG1152I
 # Create and Configure the core component PF_XCVR_REF_CLK_C0

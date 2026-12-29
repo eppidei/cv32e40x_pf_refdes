@@ -1,4 +1,4 @@
-﻿# Creating SmartDesign "CPU_SYS_VIDEO"
+# Creating SmartDesign "CPU_SYS_VIDEO"
 set sd_name {CPU_SYS_VIDEO}
 create_smartdesign -sd_name ${sd_name}
 

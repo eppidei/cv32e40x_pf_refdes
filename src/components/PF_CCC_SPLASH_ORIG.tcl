@@ -1,4 +1,4 @@
-﻿# Exporting Component Description of PF_CCC_SPLASH_ORIG to TCL
+# Exporting Component Description of PF_CCC_SPLASH_ORIG to TCL
 # Family: PolarFire
 # Part Number: MPF300T-1FCG484E
 # Create and Configure the core component PF_CCC_SPLASH_ORIG

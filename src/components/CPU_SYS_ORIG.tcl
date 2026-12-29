@@ -1,4 +1,4 @@
-﻿# Creating SmartDesign "CPU_SYS_ORIG"
+# Creating SmartDesign "CPU_SYS_ORIG"
 set sd_name {CPU_SYS_ORIG}
 create_smartdesign -sd_name ${sd_name}
 
