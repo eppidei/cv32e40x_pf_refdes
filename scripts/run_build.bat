@@ -113,7 +113,7 @@ if not defined RESOLVED_LIBERO (
 )
 
 if not defined RESOLVED_LIBERO (
-    echo [ERROR] Could not locate Microchip Libero SoC ^(libero.exe^).
+    echo [ERROR] Could not locate Libero SoC ^(libero.exe^).
     echo [TIP  ] Set LIBERO_EXE="C:\Microchip\Libero_SoC_2025.1\Libero_SoC\Designer\bin\libero.exe" and retry.
     exit /b 1
 )

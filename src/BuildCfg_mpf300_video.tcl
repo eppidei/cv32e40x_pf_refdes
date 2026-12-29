@@ -1,5 +1,5 @@
 # ==============================================================================
-# Microchip Libero SoC Automation Framework (v2.6)
+# Libero SoC Build Configuration
 # Target      : MPF300 Video Kit — Fast 4x MACC_PA Flavour
 # Top Module  : CPU_SYS_VIDEO_OPTIMIZED (27 MHz CLK_IN AH24 -> 108 MHz Fabric Clock)
 # Device      : PolarFire MPF300T-1FCG1152E @ 1.05V

@@ -1,7 +1,7 @@
 /*******************************************************************************
  * @file cv32e40x_selftest.h
  * @brief Comprehensive 12-Suite Bare-Metal Architectural Self-Test for
- *        OpenHW CV32E40X on Microchip PolarFire & PolarFire SoC FPGAs.
+ *        OpenHW CV32E40X on PolarFire & PolarFire SoC FPGAs.
  *
  * Exercises:
  *   0. CSRs, Hart Identity, mcountinhibit & Zihpm Hardware Event Counters

@@ -1,9 +1,9 @@
 /*******************************************************************************
  * @file miv_rv32_hal.h
- * @brief Compatibility forwarding header for Microchip's ext_repos/platform.
+ * @brief Compatibility forwarding header for ext_repos/platform.
  *
  * Placing -I <repo_root>/src/softconsole/fw BEFORE -I <repo_root>/ext_repos/platform
- * lets ext_repos/platform/hal/hal_irq.c and existing Microchip Mi-V bare-metal
+ * lets ext_repos/platform/hal/hal_irq.c and existing Mi-V bare-metal
  * examples (#include "miv_rv32_hal/miv_rv32_hal.h") compile seamlessly against
  * cv32e40x_hal without modifying a single file in ext_repos/platform!
  ******************************************************************************/

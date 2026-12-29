@@ -4,7 +4,7 @@
  *
  * Define any of these functions in your application to override the default.
  * Note: Fast_IRQ8..15 (irq_i[24..31]) forward by default to MSYS_EI0..7 so
- * existing Microchip Mi-V bare-metal interrupt examples work unmodified.
+ * existing Mi-V bare-metal interrupt examples work unmodified.
  ******************************************************************************/
 #include <stdint.h>
 #include <unistd.h>

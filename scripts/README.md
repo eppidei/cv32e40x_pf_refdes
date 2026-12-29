@@ -1,6 +1,6 @@
-# Microchip Libero SoC Git-Friendly Build Framework
+# Libero SoC Git-Friendly Build Framework
 
-A modular, Git-first Tcl automation framework for **Microchip Libero SoC** (PolarFire, PolarFire SoC, SmartFusion2, IGLOO2, RTG4), designed to work seamlessly alongside the companion [**`LiberoManifest`**](https://github.com/eppidei/LiberoManifest) workspace bootstrapper. Built around Libero's native **SmartDesign hierarchical Tcl export** capability, it decouples human-authored design sources (`src/`) from disposable Libero `.prjx` build databases (`build/`) so teams can put FPGA/SoC designs under clean Git configuration control and automate project reconstruction.
+A modular, Git-first Tcl automation framework for **Libero SoC** (PolarFire, PolarFire SoC, SmartFusion2, IGLOO2, RTG4), designed to work seamlessly alongside the companion [**`LiberoManifest`**](https://github.com/eppidei/LiberoManifest) workspace bootstrapper. Built around Libero's native **SmartDesign hierarchical Tcl export** capability, it decouples human-authored design sources (`src/`) from disposable Libero `.prjx` build databases (`build/`) so teams can put FPGA/SoC designs under clean Git configuration control and automate project reconstruction.
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@ A modular, Git-first Tcl automation framework for **Microchip Libero SoC** (Pola
 6. [CLI Arguments & Partial Re-Runs](#6-cli-arguments--partial-re-runs)
 7. [Framework Architecture & Why Command Interception Exists](#7-framework-architecture--why-command-interception-exists)
 8. [`LiberoUtils` Procedure Reference](#8-liberoutils-procedure-reference)
-9. [Known Libero SoC Quirks & Best Practices](#9-known-libero-soc-quirks--best-practices)
+9. [Operational Notes & Best Practices](#9-operational-notes--best-practices)
 
 ## 1. Rationale: Why This Framework Exists
 
@@ -22,7 +22,7 @@ Native Libero SoC `.prjx` projects mix human-authored files, generated IP wrappe
 * **Flexible Source Management (`create_links` vs. `import_files`):** Both linking and importing are fully supported, with an important distinction in where each is controlled:
   * **Constraints (Controlled via `BuildCfg.tcl`):** You choose `"link"` or `"import"` directly in `BuildCfg.tcl` (`constraints.mode`). `"link"` registers `.sdc`, `.pdc`, `.fdc`, and `.ndc` files in-place from `src/constraints/` so GUI edits show up immediately in `git diff`; `"import"` copies them into `build/constraint/`.
   * **HDL Sources (Inherited from Original Project Tcl Export, Editable Anytime):** Because HDL registration lives inside the Libero-exported `hdl_source.tcl` (or `*_recursive.tcl`) script, Libero automatically emits `create_links` or `import_files` depending on how the HDL files were added in the original project. Both are completely legal—and you can always edit `hdl_source.tcl` / `*_recursive.tcl` afterward to switch between `import_files` and `create_links` (if you keep `import_files`, simply synchronize modified files from `build/hdl/` back into `src/hdl/` before committing).
-* **Multi-Top Support Without Libero Conflicts:** Synthesis tops, board variants, and simulation testbenches coexist side-by-side as `*_recursive.tcl` scripts in `src/`. Native command interception (`import_files`, `create_links`, `import_mss_component`, and `source`) prevents Libero from crashing or prompting overwrites when multiple tops share the same sub-components or HDL files.
+* **Multi-Top Support Without Duplicate-Registration Conflicts:** Synthesis tops, board variants, and simulation testbenches coexist side-by-side as `*_recursive.tcl` scripts in `src/`. Native command interception (`import_files`, `create_links`, `import_mss_component`, and `source`) deduplicates shared sub-components and HDL files automatically when multiple tops are loaded into the same project.
 * **Clean, Stale-Free Libero SoC Version Upgrades:** Opening an old `.prjx` project directly in a newer Libero release often leaves hidden, outdated `.cxz` IP archives inside the project database (`component/` folder) even when those cores are no longer compatible with the new tool version. Rebuilding from Tcl scripts guarantees a 100% fresh project database with zero legacy `.cxz` leftovers (see [Section 4](#4-upgrading-a-design-to-a-new-libero-soc-version)).
 * **Single Declarative Config (`src/BuildCfg.tcl`):** Device settings, vaults, PolarFire SoC MSS/HSS generation, tool options, and custom Tcl hooks live in one schema-validated Tcl dictionary.
 
@@ -124,9 +124,7 @@ Finally, inspect `git diff` / `git status` and commit your clean incremental cha
 
 ## 4. Upgrading a Design to a New Libero SoC Version
 
-Migrating an existing `.prjx` project simply by opening it in a newer Libero SoC release is error-prone: Libero's in-place project upgrader can silently retain old `.cxz` IP core archives inside its internal project database (`component/work/...`) even when those cores are no longer compatible with the new Libero version—leading to subtle synthesis, simulation, or bitstream issues later on.
-
-Because `LiberoScripts` reconstructs `build/` from pure text Tcl definitions (and never tracks `.cxz` archives in Git), upgrading to a new Libero SoC release is clean, explicit, and deterministic:
+When upgrading an existing `.prjx` project across major Libero SoC releases, reconstructing `build/` from exported Tcl definitions (rather than tracking `.cxz` archives in Git) ensures every IP core is freshly generated for the target release:
 
 1. **Update the Target Version in `src/BuildCfg.tcl`:**  
    Set `project.version_tested` (and `project.vault_location` if you maintain version-specific vaults) to match the new Libero SoC release (e.g., `"2025.1"`).
@@ -260,7 +258,7 @@ Full FPGA builds (project creation, IP core setup, synthesis, and place-and-rout
 By passing `SKIP_*` flags against an already-open Libero project, you can jump straight to the stage under test:
 * **Testing a `post_prog_data` / client initialization user script:** Pass `SKIP_PRJ SKIP_BUILD` so the script skips project creation, synthesis, and place-and-route, executing only Stage 8 (`GENERATEPROGRAMMINGDATA` $\rightarrow$ `post_prog_data` user script $\rightarrow$ `generate_design_initialization_data` $\rightarrow$ bitstream/SPI generation).
 * **Validating project creation, hierarchy, or a testbench top only:** Pass `SKIP_BUILD SKIP_PROG` (optionally with `top:<TB_Module>`) to build the `.prjx` project and stop before synthesis.
-* **Re-running Synthesis & Place-and-Route on an open project:** Pass `SKIP_PRJ` (which also avoids Libero's same-session `new_project` cache quirk).
+* **Re-running Synthesis & Place-and-Route on an open project:** Pass `SKIP_PRJ` to reuse the existing project database directly.
 
 ### Supported CLI Arguments & Flags
 
@@ -280,7 +278,7 @@ By passing `SKIP_*` flags against an already-open Libero project, you can jump s
 | `ICICLE_KIT` / `KIT300T` / `SPLASHKIT` | **WIP / Planned** | Development kit presets (see note below). |
 
 > **Note on Development Kit / Board Presets (`ICICLE_KIT`, `KIT300T`, `SPLASHKIT`):**  
-> The board-related CLI flags (`CheckSpecificKit` and `LoadRefKitConstraints`) were initially conceived to quickly spin up a base project for a known Microchip evaluation kit with pre-matched device parameters (family, die, package, speed grade, core voltage) and reference board pinout `.pdc` constraints. **This is a planned feature not yet fully implemented**—for production designs, define your target device and board `.pdc` files explicitly in `src/BuildCfg.tcl`.
+> The board-related CLI flags (`CheckSpecificKit` and `LoadRefKitConstraints`) were initially conceived to quickly spin up a base project for common evaluation kits with pre-matched device parameters (family, die, package, speed grade, core voltage) and reference board pinout `.pdc` constraints. **This is a planned feature not yet fully implemented**—for production designs, define your target device and board `.pdc` files explicitly in `src/BuildCfg.tcl`.
 
 ## 7. Framework Architecture & Why Command Interception Exists
 
@@ -290,8 +288,8 @@ When you export a hierarchical script from Libero (`<TOP>_recursive.tcl`), Liber
 * Multiple top-level hardware variants sharing common sub-blocks.
 
 Because `SourceRecursiveTcl` sources **all** `*_recursive.tcl` files so every synthesis and simulation hierarchy is available in the generated Libero project (before selecting the active root via `PickTopLevel`), two major collisions happen natively in Libero if left unguarded:
-1. **Re-running `components/*.tcl` scripts crashes Libero:** A testbench top instantiates the DUT, so its exported `*_recursive.tcl` sources the exact same `components/FIFO.tcl`, `components/PLL.tcl`, and SmartDesign scripts already created by the synthesis top. Libero throws fatal errors (`component already exists`) if `create_and_configure_core` or `create_smartdesign` is executed a second time for the same component.
-2. **Re-loading the same HDL, Stimulus, or MSS files triggers Libero overwrite prompts/errors:** Exported `*_recursive.tcl` scripts list every `import_files` or `create_links -hdl_source ...` call needed for their tree. When two tops (or user hooks) load the same RTL file or `.cxz` MSS component twice, Libero dislikes the duplicate registration—emitting interactive overwrite prompts, auto-replying to itself in batch logs, clobbering links/copies, or failing outright.
+1. **Duplicate `components/*.tcl` execution:** A testbench top instantiates the DUT, so its exported `*_recursive.tcl` sources the exact same `components/FIFO.tcl`, `components/PLL.tcl`, and SmartDesign scripts already created by the synthesis top, which would otherwise raise `component already exists` errors if executed a second time.
+2. **Duplicate HDL, Stimulus, or MSS registration:** Exported `*_recursive.tcl` scripts list every `import_files` or `create_links -hdl_source ...` call needed for their tree, so loading multiple tops that share RTL files or `.cxz` MSS components requires deduplicating file registrations.
 
 To allow users to drop Libero-exported `*_recursive.tcl` scripts directly into the same `src/` without hand-editing out shared sub-trees, `LiberoProject.tcl` intercepts four commands transparently:
 
@@ -350,11 +348,11 @@ Configuration is validated into an immutable nested Tcl `dict` (`DefaultConfig`)
 | `ConfigTool` / `RunTool` / `SourceScript` | Applies tool parameters, executes `flow.commands` stages, and runs `src/userscripts/` hooks. |
 | `ImportMss` / `PullHssSubtree` | Generates/imports PolarFire SoC `.cxz` from `src/MSS/<mss_cfg>.cfg` via `pfsoc_mss` and manages the HSS git subtree. |
 | `SyncExtRepos` | Fetches and updates external Git repositories under `ext_repos/` via `git subtree` (default) or `git submodule`. |
-| `ResolveSoftConsoleDir` / `BuildSoftConsole` | Auto-discovers Microchip SoftConsole and runs headless Eclipse CDT builds into `build/sc_workspace` with artifact verification and optional client copy. |
+| `ResolveSoftConsoleDir` / `BuildSoftConsole` | Auto-discovers SoftConsole and runs headless Eclipse CDT builds into `sc_workspace/` with artifact verification and optional client copy. |
 
-## 9. Known Libero SoC Quirks & Best Practices
+## 9. Operational Notes & Best Practices
 
-* **`Unable to select die '...'` on Re-Runs:** Libero's C++ Project Manager caches state across `new_project` calls in the same GUI session. Open a fresh Libero instance for full project regeneration, or pass `SKIP_PRJ` when re-running synthesis/P&R.
+* **Re-Runs in the Same GUI Session:** Open a fresh Libero instance for full `new_project` regeneration, or pass `SKIP_PRJ` when re-running synthesis/P&R on an already-open project.
 * **Imported HDL / Constraints Synchronization:** If your exported `*_recursive.tcl` uses `import_files` (or you set `constraints.mode "import"` in `BuildCfg.tcl`), always sync modified files from `build/hdl/` or `build/constraint/` back into `src/` before running `git commit` or regenerating `build/` (or edit `*_recursive.tcl` to replace `import_files` with `create_links`).
 * **SmartDesign Canvas Edits:** Graphical SmartDesign/IP changes must always be re-exported (**Export Script**) into `src/components/` or `src/`.
 * **Path Slashes & Depth:** Always use forward slashes (`"C:/prj/..."`) inside Tcl strings, and keep Windows workspace paths under 90 characters.

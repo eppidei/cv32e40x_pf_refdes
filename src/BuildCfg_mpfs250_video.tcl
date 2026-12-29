@@ -1,8 +1,8 @@
 # ==============================================================================
-# Microchip Libero SoC Automation Framework (v2.6)
+# Libero SoC Build Configuration
 # Target      : PolarFire SoC Video Kit — Fast 4x MACC_PA Flavour
 # Top Module  : CPU_SYS_OPTIMIZED (148.5 MHz Diff XCVR AF29/AF30 -> 108 MHz Fabric Clock)
-# Device      : PolarFireSoC MPFS250TS-1FCG1152I @ 1.05V (requires Gold/Platinum license)
+# Device      : PolarFireSoC MPFS250TS-1FCG1152I @ 1.05V
 # Usage       : .\build.bat cfg:BuildCfg_mpfs250_video
 # ==============================================================================
 

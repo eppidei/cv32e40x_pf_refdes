@@ -1,4 +1,4 @@
-// OBI v1.5 to AMBA AXI4 Master Bridge for CV32E40X on Microchip PolarFire.
+// OBI v1.5 to AMBA AXI4 Master Bridge for CV32E40X on PolarFire / PolarFire SoC.
 //
 // Features:
 // - Registered AXI4 address/write-data outputs (zero combinational loop between

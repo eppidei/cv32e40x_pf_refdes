@@ -1,6 +1,6 @@
 # CV32E40X PolarFire & PolarFire SoC Comprehensive CPU Self-Test & Benchmark (`cv32e40x-cpu-selftest`)
 
-Microchip **SoftConsole v2022.2** bare-metal verification and cross-family benchmarking suite modeled after `miv-rv32-bare-metal-examples`, designed to validate **OpenHW CV32E40X** and evaluate CPU/DSP/AXI4/IRQ performance across all **3 boards × 2 M-extension flavours** (`108 MHz` PolarFire `4x MACC_PA` Fast M-extension vs. `78 MHz` Original Behavioral M-extension) with **zero external peripherals required** (CPU + 32 KB AXI4 LSRAM + built-in CLINT + CoreJTAGDebug at up to `30 MHz` `TCK`).
+**SoftConsole v2022.2** bare-metal verification and cross-family benchmarking suite modeled after `miv-rv32-bare-metal-examples`, designed to validate **OpenHW CV32E40X** and evaluate CPU/DSP/AXI4/IRQ performance across all **3 boards × 2 M-extension flavours** (`108 MHz` PolarFire `4x MACC_PA` Fast M-extension vs. `78 MHz` Original Behavioral M-extension) with **zero external peripherals required** (CPU + 32 KB AXI4 LSRAM + built-in CLINT + CoreJTAGDebug at up to `30 MHz` `TCK`).
 
 ---
 
@@ -18,7 +18,7 @@ Microchip **SoftConsole v2022.2** bare-metal verification and cross-family bench
 
 This project uses `PROJECT_LOC`-relative Eclipse linked folders (`src/fw` → `../fw` and `src/platform` → `../../../ext_repos/platform`), so **no HAL or driver files are duplicated**:
 
-1. Launch **Microchip SoftConsole v2022.2** and choose any new or existing Workspace folder (or run `.\build.bat ONLY_SC` from the repository root for a turnkey headless build).
+1. Launch **SoftConsole v2022.2** and choose any new or existing Workspace folder (or run `.\build.bat ONLY_SC` from the repository root for a turnkey headless build).
 2. Select **File → Import… → General → Existing Projects into Workspace** → **Next**.
 3. Set **Select root directory** to `<repo_root>\src\softconsole\cv32e40x-cpu-selftest`.
 4. Keep **"Copy projects into workspace" UNCHECKED** and click **Finish**.

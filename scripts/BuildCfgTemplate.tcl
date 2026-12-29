@@ -1,5 +1,5 @@
 # ==============================================================================
-# Microchip Libero SoC Automation Framework (v2.6)
+# Libero SoC Build Configuration Template
 # File        : BuildCfgTemplate.tcl
 # Usage       : Copy or rename this template to ../src/BuildCfg.tcl (or BuildCfg)
 #

@@ -1,6 +1,6 @@
-# CV32E40X HAL & Microchip Platform Integration (`fw/`)
+# CV32E40X HAL & Platform Integration (`fw/`)
 
-This folder provides a drop-in core HAL (`cv32e40x_hal`) for the OpenHW **CV32E40X** subsystem on PolarFire / PolarFire SoC that works **directly with Microchip's untouched `ext_repos/platform/hal` and `ext_repos/platform/drivers/fpga_ip/*`**.
+This folder provides a drop-in core HAL (`cv32e40x_hal`) for the OpenHW **CV32E40X** subsystem on PolarFire / PolarFire SoC that works **directly with untouched `ext_repos/platform/hal` and `ext_repos/platform/drivers/fpga_ip/*`**.
 
 ## Directory Layout
 
@@ -11,7 +11,7 @@ This folder provides a drop-in core HAL (`cv32e40x_hal`) for the OpenHW **CV32E4
   - `cv32e40x_stubs.c`: Weak ISR hooks for `Exception_Handler`, `Software_IRQHandler`, `SysTick_Handler`, `External_IRQHandler`, `NMI_IRQHandler`, and all 16 fast fabric interrupts `Fast_IRQ0_IRQHandler` .. `Fast_IRQ15_IRQHandler` (`irq_i[16..31]`, with `Fast_IRQ8..15` forwarding to `MSYS_EI0..7` by default for Mi-V examples).
   - `cv32e40x_syscall.c`: Newlib syscalls + optional `printf`/`scanf` over `CoreUARTapb` (`-DMSCC_STDIO_THRU_CORE_UART_APB`).
   - `cv32e40x-ram.ld` & `cv32e40x-execute-in-place.ld`: Linker scripts enforcing 128-byte vector table alignment.
-- `miv_rv32_hal/miv_rv32_hal.h`: Forwarding header so `ext_repos/platform/hal/hal_irq.c` and Microchip Mi-V examples compile with **zero edits** to `ext_repos/platform`.
+- `miv_rv32_hal/miv_rv32_hal.h`: Forwarding header so `ext_repos/platform/hal/hal_irq.c` and Mi-V bare-metal examples compile with **zero edits** to `ext_repos/platform`.
 
 ## Required Include Order (SoftConsole / RISC-V GCC)
 

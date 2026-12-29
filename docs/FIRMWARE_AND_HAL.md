@@ -12,7 +12,7 @@
   - `cv32e40x_hal/cv32e40x_hal.h` & `cv32e40x_hal.c` — Native `CV32E40X_*` CSR/CLINT/IRQ APIs plus full source-level `MRV_*` / `MRV32_*` aliases (`MRV_systick_config`, `MRV_read_mtime`, `MRV_raise_soft_irq`, `MRV_enable_local_irq`).
   - `cv32e40x_hal/cv32e40x_stubs.c` — Weak ISR hooks for `Exception_Handler`, `Software_IRQHandler`, `SysTick_Handler`, `External_IRQHandler`, `NMI_IRQHandler`, and `Fast_IRQ0_IRQHandler` .. `Fast_IRQ15_IRQHandler` (`irq_i[16..31]`).
   - `cv32e40x_hal/cv32e40x-ram.ld` & `cv32e40x-execute-in-place.ld` — Linker scripts enforcing CV32E40X's 128-byte `mtvec` alignment requirement.
-  - `miv_rv32_hal/miv_rv32_hal.h` — Forwarding header allowing Microchip's untouched `ext_repos/platform/hal` and `ext_repos/platform/drivers/fpga_ip/*` drivers to compile with **zero edits**.
+  - `miv_rv32_hal/miv_rv32_hal.h` — Forwarding header allowing untouched `ext_repos/platform/hal` and `ext_repos/platform/drivers/fpga_ip/*` drivers to compile with **zero edits**.
 - **`src/softconsole/cv32e40x-cpu-selftest/`:**
   - Portable Eclipse CDT project using `PROJECT_LOC`-relative linked folders (`src/fw` -> `../fw` and `src/platform` -> `../../../ext_repos/platform`).
   - Build configurations:

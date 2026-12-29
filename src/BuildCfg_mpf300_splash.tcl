@@ -1,5 +1,5 @@
 # ==============================================================================
-# Microchip Libero SoC Automation Framework (v2.6)
+# Libero SoC Build Configuration
 # Target      : MPF300 Splash Kit — Fast 4x MACC_PA Flavour
 # Top Module  : CPU_SYS_SPLASH_OPTIMIZED (50 MHz REF_CLK_0 H7 -> 108 MHz Fabric Clock)
 # Device      : PolarFire MPF300T-1FCG484E @ 1.05V

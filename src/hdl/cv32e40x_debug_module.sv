@@ -1,6 +1,6 @@
 // RISC-V External Debug Support v0.13.2 Execution-Based Debug Module (DM)
 //
-// Designed for single-hart CV32E40X (OpenOCD & Microchip SoftConsole compatible):
+// Designed for single-hart CV32E40X (OpenOCD & SoftConsole compatible):
 // - Supports haltreq, resumereq, hartreset/ndmreset, ackhavereset, single-hart discovery
 // - 2 x 32-bit abstract data registers (data0..data1)
 // - 8 x 32-bit Program Buffer (progbuf0..progbuf7) + implicit ebreak (impebreak = 1)

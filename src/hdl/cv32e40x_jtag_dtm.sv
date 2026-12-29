@@ -1,6 +1,6 @@
 // RISC-V External Debug Support v0.13.2 JTAG Debug Transport Module (DTM)
 //
-// Connects directly to Microchip PolarFire CoreJTAGDebug target pins:
+// Connects directly to CoreJTAGDebug target pins:
 //   TGT_TCK_0   -> jtag_tck_i
 //   TGT_TMS_0   -> jtag_tms_i
 //   TGT_TDI_0   -> jtag_tdi_i

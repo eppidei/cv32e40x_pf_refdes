@@ -1,12 +1,12 @@
-// SystemVerilog Subsystem for CV32E40X on Microchip PolarFire / PolarFire SoC.
+// SystemVerilog Subsystem for CV32E40X on PolarFire / PolarFire SoC.
 //
 // Integrates:
 // 1. cv32e40x_core (with XIF tied off)
 // 2. Selectable internal RISC-V v0.13 JTAG DTM + Execution-Based Debug Module
-//    (INTERNAL_JTAG_DM = 1 connects to Microchip CoreJTAGDebug TGT_* pins and
+//    (INTERNAL_JTAG_DM = 1 connects to CoreJTAGDebug TGT_* pins and
 //     intercepts DM_REGION_START..DM_REGION_END internally; INTERNAL_JTAG_DM = 0
 //     bypasses internal DTM/DM and exposes raw hart debug ports directly)
-// 3. Selectable internal RISC-V / Microchip Mi-V compatible CLINT timer & MSIP
+// 3. Selectable internal RISC-V / Mi-V compatible CLINT timer & MSIP
 //    (INTERNAL_CLINT = 1 decodes CLINT_REGION_START..CLINT_REGION_END on Data OBI
 //     and drives irq[7]=MTIP, irq[3]=MSIP, and time_i[63:0]=MTIME)
 // 4. Two independent OBI-to-AXI4 Master bridges (M_AXI_INSTR and M_AXI_DATA)
@@ -163,7 +163,7 @@ module cv32e40x_pf_subsys #(
   output logic                      debug_pc_valid_o,
   output logic [31:0]               debug_pc_o,
 
-  // Microchip CoreJTAGDebug Target Interface (active when INTERNAL_JTAG_DM=1)
+  // CoreJTAGDebug Target Interface (active when INTERNAL_JTAG_DM=1)
   input  logic                      jtag_tck_i,
   input  logic                      jtag_tms_i,
   input  logic                      jtag_tdi_i,

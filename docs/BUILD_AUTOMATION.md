@@ -26,7 +26,7 @@
 .\build.bat ONLY_SC
 ```
 
-> **Optional environment overrides:** Set `LIBERO_EXE` (or `LIBERO_BIN`) and `SC_INSTALL_DIR` if your tools are installed outside `C:\Microchip`.
+> **Optional environment overrides:** Set `LIBERO_EXE` (or `LIBERO_BIN`) and `SC_INSTALL_DIR` if your tools are installed in custom directories.
 
 ---
 
@@ -65,7 +65,7 @@ Because `only_active_top` is set to `0` across `src/BuildCfg*.tcl`, **every proj
 External third-party dependencies are managed as **Git submodules** (`mode "submodule"`) pinned to exact hardware-verified 40-character commit SHAs in `src/BuildCfg*.tcl`:
 
 - **OpenHW CV32E40X (`ext_repos/cv32e40x`):** `https://github.com/openhwfoundation/cv32e40x.git` @ `d952cd63bc1b4eb58cd893c28ef8283c781e345e`
-- **Microchip Mi-V Platform (`ext_repos/platform`):** `https://github.com/Mi-V-Soft-RISC-V/platform.git` @ `4f72a3df85bd8456cab07cbcb6e6eed63f4950e9`
+- **Mi-V Platform (`ext_repos/platform`):** `https://github.com/Mi-V-Soft-RISC-V/platform.git` @ `4f72a3df85bd8456cab07cbcb6e6eed63f4950e9`
 
 ### Automatic Clone & Version Updating
 - **Fresh Clone:** Even if you clone without `--recurse-submodules`, running `.\build.bat` automatically initializes and checks out both submodules at their exact verified commits.

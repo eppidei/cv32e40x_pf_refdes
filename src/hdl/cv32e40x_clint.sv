@@ -1,4 +1,4 @@
-// RISC-V & Microchip Mi-V Compatible Core-Local Interruptor / Timer (CLINT)
+// RISC-V & Mi-V Compatible Core-Local Interruptor / Timer (CLINT)
 //
 // Memory Map (64 KB window, default base 0x0200_0000, matching MIV_RV32 & RISC-V CLINT):
 //   Base + 0x0000 : MSIP            (32-bit R/W, bit[0] -> Machine Software Interrupt irq[3])

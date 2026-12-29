@@ -1,7 +1,7 @@
 // =============================================================================
 // File        : cv32e40x_fab_irq_lsram_periph.v
 // Description : Pure-Fabric APB3 Stimulus & Verification Peripheral for OpenHW
-//               CV32E40X on Microchip PolarFire / PolarFire SoC FPGAs.
+//               CV32E40X on PolarFire / PolarFire SoC FPGAs.
 //
 // Capabilities:
 //   1. APB3 Control & Scratch Registers (0 wait states, registered PRDATA) to

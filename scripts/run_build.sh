@@ -77,7 +77,7 @@ if [[ -z "$RESOLVED_LIBERO" ]]; then
 fi
 
 if [[ -z "$RESOLVED_LIBERO" || ! -x "$RESOLVED_LIBERO" ]]; then
-    echo "[ERROR] Could not locate Microchip Libero SoC ('libero'). Set LIBERO_EXE and retry." >&2
+    echo "[ERROR] Could not locate Libero SoC ('libero'). Set LIBERO_EXE and retry." >&2
     exit 1
 fi
 

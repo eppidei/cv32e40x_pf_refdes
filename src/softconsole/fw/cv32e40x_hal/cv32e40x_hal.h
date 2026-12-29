@@ -1,13 +1,13 @@
 /*******************************************************************************
  * @file cv32e40x_hal.h
- * @brief Hardware Abstraction Layer (HAL) for OpenHW CV32E40X on Microchip
+ * @brief Hardware Abstraction Layer (HAL) for OpenHW CV32E40X on
  *        PolarFire / PolarFire SoC FPGAs.
  *
  * Provides:
  *   1. Native CV32E40X APIs (128B-aligned vectored/direct mtvec, 16 fast fabric
  *      interrupts irq_i[31:16], NMI, 64-bit CLINT mtime/mtimecmp/prescaler/msip,
  *      and mcycle/minstret/time CSR helpers).
- *   2. Full source-level backwards compatibility with Microchip's miv_rv32_hal
+ *   2. Full source-level backwards compatibility with miv_rv32_hal
  *      (MRV_* / MRV32_* macros & functions) so ext_repos/platform/hal and
  *      ext_repos/platform/drivers/fpga_ip/* compile with zero edits.
  ******************************************************************************/
@@ -126,7 +126,7 @@ typedef enum
 #define CV32E40X_FAST_IRQ14_IRQn        MIE_30_IRQn
 #define CV32E40X_FAST_IRQ15_IRQn        MIE_31_IRQn
 
-/* Microchip Mi-V RV32 compatibility aliases */
+/* Mi-V RV32 compatibility aliases */
 #define MRV32_SOFT_IRQn                 MIE_3_IRQn
 #define MRV32_TIMER_IRQn                MIE_7_IRQn
 #define MRV32_EXT_IRQn                  MIE_11_IRQn
@@ -288,7 +288,7 @@ void Fast_IRQ13_IRQHandler(void);
 void Fast_IRQ14_IRQHandler(void);
 void Fast_IRQ15_IRQHandler(void);
 
-/* Microchip Mi-V compatibility handler hooks (automatically invoked by
+/* Mi-V compatibility handler hooks (automatically invoked by
  * Fast_IRQ8..15_IRQHandler unless Fast_IRQ8..15_IRQHandler is overridden)
  */
 void MSYS_EI0_IRQHandler(void);

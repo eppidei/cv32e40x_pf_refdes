@@ -8,9 +8,9 @@
 #ifndef FPGA_DESIGN_CONFIG_H_
 #define FPGA_DESIGN_CONFIG_H_
 
-/* System / CPU fabric clock frequency in Hz (PF_CCC_C0 OUT0_FABCLK_0) */
+/* System / CPU fabric clock frequency in Hz (PF_CCC_* OUT0_FABCLK_0) */
 #ifndef SYS_CLK_FREQ
-#define SYS_CLK_FREQ                    50000000UL
+#define SYS_CLK_FREQ                    108000000UL
 #endif
 
 /* Internal Mi-V / RISC-V compatible CLINT base address (INTERNAL_CLINT = 1)
@@ -25,7 +25,7 @@
 #define PF_LSRAM_BASE_ADDR              0x80000000UL
 #define PF_LSRAM_SIZE_BYTES             (32UL * 1024UL)
 
-/* Standard Microchip peripheral base addresses (when APB / MIV_ESS is added) */
+/* Optional APB3 peripheral base addresses (CoreAPB3 @ 0x7000_0000..0x7FFF_FFFF) */
 #define MIV_ESS_PLIC_BASE_ADDR          0x70000000UL
 #define COREUARTAPB0_BASE_ADDR          0x71000000UL
 #define MIV_MTIMER_BASE_ADDR            0x72000000UL

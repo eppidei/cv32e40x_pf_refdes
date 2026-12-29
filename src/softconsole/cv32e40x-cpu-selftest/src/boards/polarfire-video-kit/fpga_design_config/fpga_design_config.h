@@ -23,7 +23,7 @@
 #define PF_LSRAM_BASE_ADDR              0x80000000UL
 #define PF_LSRAM_SIZE_BYTES             (32UL * 1024UL)
 
-/* Optional Microchip Soft-IP peripheral slots (CoreAPB3 @ 0x7000_0000..0x7FFF_FFFF) */
+/* Optional APB3 Soft-IP peripheral slots (CoreAPB3 @ 0x7000_0000..0x7FFF_FFFF) */
 #define MIV_ESS_PLIC_BASE_ADDR          0x70000000UL
 #define COREUARTAPB0_BASE_ADDR          0x71000000UL
 #define MIV_MTIMER_BASE_ADDR            0x72000000UL

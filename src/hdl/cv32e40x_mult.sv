@@ -5,7 +5,7 @@
 //
 // Architecture selection (easy toggle):
 // - PF_FAST_ARCH = 1'b1 (default, unless `CV32E40X_ORIG_MULDIV is defined):
-//     Uses 4 parallel Microchip PolarFire MACC_PA hard 18x18 DSP slices with
+//     Uses 4 parallel PolarFire MACC_PA hard 18x18 DSP slices with
 //     BOTH internal input registers (A_BYPASS=0, B_BYPASS=0) AND internal output
 //     registers (P_BYPASS=0) enabled, zero CDOUT->CDIN combinational DSP cascade,
 //     zero halt_i muxing on DSP operands/enables, and a dedicated preserved

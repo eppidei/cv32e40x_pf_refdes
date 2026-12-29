@@ -1,40 +1,26 @@
 # ==============================================================================
-# Microchip I/O Physical Design Constraints (PDC)
-# Target Board : PolarFire Splash Kit (MPF300-SPLASH-KIT / AN4597)
-# Family / Die : PolarFire / MPF300T (or MPF300TS) / Package: FCG484
-# Top Modules  : CPU_SYS_SPLASH_OPTIMIZED (Fast 4x MACC_PA) & CPU_SYS_SPLASH_ORIG (Behavioral)
-# Reference    : mpf_an4597_df/HW/Splash_Kit/Libero_Project/constraint/io/io_constraints.pdc
+# I/O Physical Design Constraints (PDC)
+# Target Board : MPF300 Splash Kit
+# Family / Die : PolarFire / MPF300T (or MPF300TS) / Package: FCG484 / 1.05V
+# Top Modules  : CPU_SYS_SPLASH_OPTIMIZED (108 MHz) & CPU_SYS_SPLASH_ORIG (78 MHz)
 # ==============================================================================
-# HARDWARE NOTES FOR MPF300-SPLASH-KIT:
-#   1. Device Selection (Project -> Project Settings -> Device):
-#        Family       : PolarFire
-#        Die          : MPF300T (PA5M300T) [or MPF300TS if marked on package]
-#        Package      : FCG484
-#        Speed        : -1
-#        Core Voltage : 1.05
-#        Range        : EXT
-#      (Automated by setup_mpf_splash_and_video_flavours.tcl / select_mpf_splash_kit.tcl)
-#
-#   2. Reference Clock (REF_CLK_0 -> Pin H7, 50 MHz LVCMOS33, Bank 4 = 3.30V):
+# BOARD CLOCK, RESET & JTAG NOTES:
+#   1. Reference Clock (REF_CLK_0 -> Pin H7, 50 MHz LVCMOS33, Bank 4 = 3.30V):
 #      Driven by the on-board 50 MHz oscillator on Bank 4 (3.30V) and routed
-#      via CLKINT_0 into PF_CCC_C0_0:REF_CLK_0 (50 MHz in -> 50 MHz CPU clock),
-#      matching Microchip's Splash Kit reference design (mpf_an4597_df).
+#      via CLKINT into PF_CCC_SPLASH_FAST (108 MHz) or PF_CCC_SPLASH_ORIG (78 MHz).
 #
-#   3. External User Reset (EXT_RST_N -> Pin N4, Active-Low USER_RESETN, Bank 4):
-#      Connected to Splash Kit user reset pushbutton USER_RESETN (LVCMOS33).
-#      CORERESET_PF_C0_0 monitors PF_INIT_MONITOR_C0_0:BANK_4_VDDI_STATUS so
-#      reset releases only after Bank 4 (3.30V) power, POR, INIT_DONE, and PLL
-#      lock are all valid.
+#   2. External User Reset (EXT_RST_N -> Pin N4, Active-Low USER_RESETN, Bank 4):
+#      Connected to user reset pushbutton USER_RESETN (LVCMOS33).
+#      CORERESET_PF_C0 monitors PF_INIT_MONITOR_C0:BANK_4_VDDI_STATUS so fabric
+#      reset releases only after Bank 4 power, POR, INIT_DONE, and PLL lock.
 #
-#   4. JTAG Debug Ports (TCK, TMS, TDI, TDO, TRSTB):
-#      Do NOT add set_io constraints for TCK/TMS/TDI/TDO/TRSTB!
-#      COREJTAGDEBUG_C0 instantiates the dedicated silicon UJTAG macro, which
-#      automatically connects to the Splash Kit's on-board Embedded FlashPro5
-#      USB-JTAG header for both bitstream programming and SoftConsole OpenOCD.
+#   3. JTAG Debug Ports (TCK, TMS, TDI, TDO, TRSTB):
+#      Routed internally through COREJTAGDEBUG_C0 (dedicated UJTAG macro); do
+#      not add external set_io pin assignments for JTAG ports.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-# I/O Bank Voltage Settings (Splash Kit 3.3V GPIO Banks from mpf_an4597_df)
+# I/O Bank Voltage Settings (3.3V GPIO Banks)
 # ------------------------------------------------------------------------------
 set_iobank -bank_name Bank2 \
     -vcci 3.30              \
@@ -67,10 +53,9 @@ set_io -port_name {EXT_RST_N} \
     -DIRECTION INPUT
 
 # ------------------------------------------------------------------------------
-# Optional MPF300-SPLASH-KIT Peripherals (from mpf_an4597_df io_constraints.pdc)
-# Uncomment when adding CoreUARTapb or CoreGPIO LEDs / switches to CPU_SYS_SPLASH_OPTIMIZED
+# Optional Board Peripherals (Uncomment if CoreUARTapb or CoreGPIO is added)
 # ------------------------------------------------------------------------------
-# FTDI USB-UART Bridge (Bank 4, LVCMOS33):
+# USB-UART Bridge (Bank 4, LVCMOS33):
 # set_io -port_name {RX}              -pin_name R5 -fixed true -io_std LVCMOS33 -DIRECTION INPUT
 # set_io -port_name {TX}              -pin_name R4 -fixed true -io_std LVCMOS33 -DIRECTION OUTPUT
 #

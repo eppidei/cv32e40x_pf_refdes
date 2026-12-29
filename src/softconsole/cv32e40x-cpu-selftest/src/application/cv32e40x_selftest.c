@@ -1,7 +1,7 @@
 /*******************************************************************************
  * @file cv32e40x_selftest.c
  * @brief Implementation of the Comprehensive 12-Suite CV32E40X CPU Self-Test
- *        for Microchip PolarFire & PolarFire SoC FPGAs.
+ *        for PolarFire & PolarFire SoC FPGAs.
  *
  * Validates both PolarFire 4x MACC_PA Fast M-Extension builds (108 MHz) and
  * Original Behavioral M-Extension builds (78 MHz) across MPF300 & MPFS250.
@@ -1203,7 +1203,7 @@ static uint32_t test_irq_controller_priority_and_modes(void)
     CV32E40X_clear_soft_irq();
     g_record_irq_order = 0U;
 
-    /* 10a. Microchip HAL critical section masking + vectored MSIP (slot 3) */
+    /* 10a. HAL critical section masking + vectored MSIP (slot 3) */
     g_soft_irq_hits = 0U;
     HAL_enable_interrupts();
     psr_t saved_psr = HAL_disable_interrupts();

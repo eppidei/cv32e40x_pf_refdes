@@ -1,7 +1,7 @@
 // =============================================================================
 // File        : cv32e40x_axi4_to_apb3.v
 // Description : Lightweight, Fully-Registered AMBA AXI4 Slave to AMBA APB3
-//               Master Bridge for Microchip PolarFire / PolarFire SoC FPGAs.
+//               Master Bridge for PolarFire / PolarFire SoC FPGAs.
 //
 // Features:
 //   - Direct Verilog-2001 outer port interface for clean Libero SoC HDL+ Core

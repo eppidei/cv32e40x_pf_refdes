@@ -1,16 +1,16 @@
 // Pure Verilog-2001 SmartDesign HDL+ Core Top Wrapper for CV32E40X on PolarFire.
 //
 // Using IEEE 1364-2001 ports and parameters on this outer shell guarantees 100%
-// compatibility with Microchip Libero SoC's "Create Core from HDL" (HDL+ Core)
+// compatibility with Libero SoC "Create Core from HDL" (HDL+ Core)
 // and SmartDesign AXI4 BIF packaging tools.
 //
-// Bus Interfaces (auto-mapped by import_cv32e40x_libero.tcl):
+// Bus Interfaces (mapped in src/components/cv32e40x_pf_top.tcl):
 //   - M_AXI_INSTR : AMBA AXI4 Master (Instruction Fetch)
 //   - M_AXI_DATA  : AMBA AXI4 Master (Data Load/Store)
 //
 // Debug Modes (controlled by parameter INTERNAL_JTAG_DM):
 //   - INTERNAL_JTAG_DM = 1 (default): Connects jtag_tck_i / jtag_tms_i /
-//     jtag_tdi_i / jtag_tdo_o / jtag_trstn_i directly to Microchip's
+//     jtag_tdi_i / jtag_tdo_o / jtag_trstn_i directly to
 //     CoreJTAGDebug IP (TGT_TCK_0, TGT_TMS_0, TGT_TDI_0, TGT_TDO_0, TGT_TRSTB_0)
 //     using the built-in RISC-V v0.13 DTM + Debug Module.
 //   - INTERNAL_JTAG_DM = 0: Bypasses internal JTAG DTM/DM and uses the raw
@@ -173,7 +173,7 @@ module cv32e40x_pf_top #(
   output wire                      debug_pc_valid_o,
   output wire [31:0]               debug_pc_o,
 
-  // Microchip CoreJTAGDebug Target Pins (connect to TGT_TCK_0/TMS_0/TDI_0/TDO_0/TRSTB_0)
+  // CoreJTAGDebug Target Pins (connect to TGT_TCK_0/TMS_0/TDI_0/TDO_0/TRSTB_0)
   input  wire                      jtag_tck_i,
   input  wire                      jtag_tms_i,
   input  wire                      jtag_tdi_i,

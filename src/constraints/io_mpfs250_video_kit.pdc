@@ -1,24 +1,23 @@
 # ==============================================================================
-# Microchip I/O Physical Design Constraints (PDC)
-# Target Board : PolarFire SoC Video Kit (MPFS250-VIDEO-KIT / AN4723)
+# I/O Physical Design Constraints (PDC)
+# Target Board : MPFS250 Video Kit
 # Family / Die : PolarFireSoC / MPFS250TS / Package: FCG1152 / 1.05V / IND
-# Top Modules  : CPU_SYS_OPTIMIZED (Fast 4x MACC_PA) & CPU_SYS_ORIG (Behavioral)
+# Top Modules  : CPU_SYS_OPTIMIZED (108 MHz) & CPU_SYS_ORIG (78 MHz)
 # ==============================================================================
-# BOARD CLOCK & RESET NOTES (verified against mpfs_an4723_v2025p1_df_new):
+# BOARD CLOCK, RESET & JTAG NOTES:
 #   1. Reference Clock (REF_CLK_PAD_P = AF29, REF_CLK_PAD_N = AF30, 148.5 MHz):
-#      Matches Microchip AN4723 reference design (CLOCKS_AND_RESETS ->
-#      PF_XCVR_REF_CLK_C0:FAB_REF_CLK -> PF_CCC:REF_CLK_0 at 148.5 MHz).
-#      Uses dedicated differential transceiver reference clock pads AF29/AF30.
+#      Uses dedicated differential transceiver reference clock pads AF29/AF30
+#      routed via PF_XCVR_REF_CLK_C0:FAB_REF_CLK into PF_CCC_MPFS_FAST (108 MHz)
+#      or PF_CCC_MPFS_ORIG (78 MHz).
 #
 #   2. Reset Architecture:
-#      Matches AN4723 CLOCKS_AND_RESETS: CORERESET_PF_C0 is driven by
-#      PFSOC_INIT_MONITOR_C0 (FABRIC_POR_N + DEVICE_INIT_DONE) and PF_CCC
-#      PLL_LOCK_0, with board hardware reset via pushbutton SW4 (DEVRST_N, G9)
-#      and JTAG debug reset via OpenOCD / SoftConsole ndmreset.
+#      CORERESET_PF_C0 is driven by PFSOC_INIT_MONITOR_C0 (FABRIC_POR_N +
+#      DEVICE_INIT_DONE) and PF_CCC PLL_LOCK_0, with board hardware reset via
+#      DEVRST_N and JTAG debug reset via ndmreset.
 #
 #   3. JTAG Debug Ports (TCK, TMS, TDI, TDO, TRSTB):
-#      Bound automatically to the dedicated hardware JTAG pads via COREJTAGDEBUG
-#      (UJTAG macro); constrained at 30 MHz in cv32e40x_jtag_cdc.sdc.
+#      Routed internally through COREJTAGDEBUG_C0 (dedicated UJTAG macro) and
+#      constrained at 30 MHz in cv32e40x_jtag_cdc.sdc.
 # ==============================================================================
 
 set_io -port_name {REF_CLK_PAD_N} \
@@ -30,7 +29,7 @@ set_io -port_name {REF_CLK_PAD_P} \
     -DIRECTION INPUT
 
 # ------------------------------------------------------------------------------
-# Optional MPFS250-VIDEO-KIT Peripherals (Reference from mpfs_an4723)
+# Optional Board Peripherals (Uncomment if CoreUARTapb or CoreGPIO is added)
 # ------------------------------------------------------------------------------
 # set_io -port_name {LED3} -pin_name AP28 -fixed true -io_std LVCMOS12 -DIRECTION OUTPUT
 # set_io -port_name {LED4} -pin_name AP29 -fixed true -io_std LVCMOS12 -DIRECTION OUTPUT
