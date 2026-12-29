@@ -1,6 +1,6 @@
 # Exporting core cv32e40x_pf_top to TCL
 # Exporting Create HDL core command for module cv32e40x_pf_top
-create_hdl_core -file "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_pf_top.v" -module {cv32e40x_pf_top} -library {work} -package {}
+create_hdl_core -file {hdl/cv32e40x_pf_top.v} -module {cv32e40x_pf_top} -library {work} -package {}
 # Exporting BIF information of HDL core command for module cv32e40x_pf_top
 hdl_core_add_bif -hdl_core_name {cv32e40x_pf_top} -bif_definition {AXI4:AMBA:AMBA4:master} -bif_name {M_AXI_INSTR} -signal_map {\
 "AWID:m_axi_instr_awid" \

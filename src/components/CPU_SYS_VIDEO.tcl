@@ -105,10 +105,10 @@ sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_pc_v
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:jtag_tdo_oe_o}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fetch_enable_i} -value {VCC}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:core_sleep_o}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:boot_addr_i} -value {10000000000000000000000000000000}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mtvec_addr_i} -value {10000000000000000000000010000000}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:dm_halt_addr_i} -value {11110000000000000000000000000000}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:dm_exception_addr_i} -value {11110000000000000000000001000000}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:boot_addr_i} -value {0x80000000}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mtvec_addr_i} -value {0x80000080}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:dm_halt_addr_i} -value {0xF0000000}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:dm_exception_addr_i} -value {0xF0000040}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mhartid_i} -value {GND}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mimpid_patch_i} -value {GND}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mcycle_o}

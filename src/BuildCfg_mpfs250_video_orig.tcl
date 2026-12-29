@@ -24,7 +24,7 @@ environment {
 project {
     name            "cv32e40x_mpfs250_video_orig"
     top_level       "CPU_SYS_ORIG"
-    only_active_top 1
+    only_active_top 0
     recursive_tops  {}
     vault_location  ""
     version_tested  "2025.1"

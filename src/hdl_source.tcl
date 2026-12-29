@@ -52,13 +52,15 @@ create_links -library work -hdl_source "$::env(EXT_REPOS_ROOT)/cv32e40x/rtl/cv32
 create_links -library work -hdl_source "$::env(EXT_REPOS_ROOT)/cv32e40x/rtl/cv32e40x_wb_stage.sv"
 create_links -library work -hdl_source "$::env(EXT_REPOS_ROOT)/cv32e40x/rtl/cv32e40x_core.sv"
 
-# 4. PolarFire CPU Subsystem, AXI4/APB3 Bridges & Fabric IRQ/Timer/LSRAM Peripheral (linked from src/hdl)
+# 4. PolarFire CPU Subsystem RTL (linked in-place from src/hdl)
 create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_clock_gate.sv"
 create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_obi_to_axi4.sv"
 create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_jtag_dtm.sv"
 create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_debug_module.sv"
 create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_clint.sv"
 create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_pf_subsys.sv"
-create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_pf_top.v"
-create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_axi4_to_apb3.v"
-create_links -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_fab_irq_lsram_periph.v"
+
+# 5. SmartDesign HDL+ Core Verilog Wrappers (imported into build/hdl/ so Libero SPIRIT XML & sd_update_instance resolve /hdl/<core>.v across all 6 SmartDesigns)
+import_files -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_pf_top.v"
+import_files -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_axi4_to_apb3.v"
+import_files -library work -hdl_source "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_fab_irq_lsram_periph.v"

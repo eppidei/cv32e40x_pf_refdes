@@ -1,6 +1,6 @@
 # Exporting core cv32e40x_axi4_to_apb3 to TCL
 # Exporting Create HDL core command for module cv32e40x_axi4_to_apb3
-create_hdl_core -file "$::env(SOC_SRC_ROOT)/hdl/cv32e40x_axi4_to_apb3.v" -module {cv32e40x_axi4_to_apb3} -library {work} -package {}
+create_hdl_core -file {hdl/cv32e40x_axi4_to_apb3.v} -module {cv32e40x_axi4_to_apb3} -library {work} -package {}
 # Exporting BIF information of HDL core command for module cv32e40x_axi4_to_apb3
 hdl_core_add_bif -hdl_core_name {cv32e40x_axi4_to_apb3} -bif_definition {AXI4:AMBA:AMBA4:slave} -bif_name {S_AXI} -signal_map {\
 "AWID:s_axi_awid" \
