@@ -95,48 +95,81 @@ Mapped at `CoreAPB3` Slot 7 (`0x7700_0000`), driving `cv32e40x_pf_top:irq_i[31:0
 
 ## 6. Post-Layout Resource Utilization, Timing & Power Estimation
 
-Measured from a clean post-layout build of **`CPU_SYS_SPLASH_OPTIMIZED`** on **`MPF300T-1FCG484E`** (`1.05V`, `-1` speed grade, `EXT` `0..100 °C`, `108.0 MHz` fabric clock, `50.0 MHz` reference clock, `30.0 MHz` JTAG `TCK`) using **Libero SoC `2025.1`** (`SYNTHESIZE`, `PLACEROUTE`, `VERIFYTIMING`, `VERIFYPOWER`).
+Measured from a clean post-layout build of **`CPU_SYS_SPLASH_OPTIMIZED`** on **`MPF300T-1FCG484E`** (`1.05V`, `-1` speed grade, `EXT` `0..100 °C`, `108.0 MHz` fabric clock, `50.0 MHz` reference clock, `30.0 MHz` JTAG `TCK`) using **Libero SoC `2025.1`** (`SYNTHESIZE`, `PLACEROUTE`, `VERIFYTIMING`, and `VERIFYPOWER` per-instance analysis).
 
-### 6.1 Hierarchical Resource Breakdown
+### 6.1 Summary Split: CPU vs. Rest of Reference Design
 
-| Subsystem / Module | 4LUT *(Fabric + Ifc)* | DFF *(Fabric + Ifc)* | LSRAM (`20K`) | Math (`18×18`) | Description |
+| Partition | 4LUT *(`% of MPF300T`)* | DFF *(`% of MPF300T`)* | LSRAM (`20K`) | Math (`18×18`) | PLL / Globals | Dynamic Power (`@ 108 MHz`) | Share of Dynamic |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. CPU Core (`cv32e40x_core`)** | **`7,760` (`2.59%`)** | **`2,695` (`0.90%`)** | **`0`** | **`4` (`0.43%`)** | `0` | **`37.64 mW`** *(`0.35 mW/MHz`)* | **`43.5%`** |
+| *— Core without debug trigger (`DBG_NUM_TRIGGERS=0`)* | *`6,473` (`2.16%`)* | *`2,618` (`0.87%`)* | *`0`* | *`4` (`0.43%`)* | *`0`* | *`34.61 mW` (`0.32 mW/MHz`)* | *`40.0%`* |
+| **2. CPU Wrapper (`cv32e40x_pf_top` extras: DM + CLINT + AXI4)** | **`3,033` (`1.01%`)** | **`930` (`0.31%`)** | **`0`** | **`0`** | `1` Global | **`14.03 mW`** *(`0.13 mW/MHz`)* | **`16.2%`** |
+| *Subtotal: Drop-in `cv32e40x_pf_top` HDL+ Core (`1 + 2`)* | *`10,793` (`3.60%`)* | *`3,625` (`1.21%`)* | *`0`* | *`4` (`0.43%`)* | *`1` Global* | *`51.67 mW` (`0.48 mW/MHz`)* | *`59.7%`* |
+| **3. Rest of Reference Design** *(Bus, 33 KB LSRAM, APB, IRQ, PLL)* | **`3,567` (`1.19%`)** | **`2,637` (`0.88%`)** | **`17` (`1.79%`)** | **`0`** | `1` PLL, `6` Globals | **`34.94 mW`** *(`0.32 mW/MHz`)* | **`40.3%`** |
+| **Full Reference Design (`1 + 2 + 3`)** | **`14,360` (`4.79%`)** | **`6,262` (`2.09%`)** | **`17` (`1.79%`)** | **`4` (`0.43%`)** | **`1` PLL, `7` Globals** | **`86.61 mW`** *(`0.80 mW/MHz`)* | **`100.0%`** |
+
+### 6.2 Detailed Module-by-Module Breakdown
+
+#### A. Inside the CV32E40X CPU Core (`u_cv32e40x_core`)
+
+| CPU Pipeline Stage / Unit | 4LUT *(Fabric + Ifc)* | DFF *(Fabric + Ifc)* | Math (`18×18`) | Dynamic Power (`mW`) | Role |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`u_cv32e40x_core`** *(inside `cv32e40x_pf_top`)* | `7,838` *(`7,694 + 144`)* | `2,664` *(`2,520 + 144`)* | `0` | `4` | RV32IMC + `Zicsr`/`Zifencei`/`Zihpm`, 1 debug trigger (`1,287` LUTs), `4× MACC_PA` multiplier & pipelined divider |
-| **`u_jtag_dtm` + `u_debug_module`** | `2,262` | `611` | `0` | `0` | IEEE 1149.1 TAP + 4-phase CDC + RISC-V v0.13.2 Execution-Based Debug Module (`progbuf0..7`, `data0..1`) |
-| **`u_clint`** | `735` | `227` | `0` | `0` | Memory-mapped 64-bit `MTIME`, `MTIMECMP`, `MTIME_PRESCALER`, and `MSIP` |
-| **`u_instr_obi_to_axi4` + `u_data_obi_to_axi4` + glue** | `36` | `92` | `0` | `0` | Registered Instruction & Data OBI v1.5 to 32-bit AXI4 master bridges |
-| *Subtotal: `cv32e40x_pf_top_0`* | *`10,871`* | *`3,594`* | *`0`* | *`4`* | *Complete drop-in processor + debug + timer AXI4 HDL+ core* |
-| **`COREAXI4INTERCONNECT_C0_0`** | `1,148` | `1,329` | `0` | `0` | `2` Initiators × `2` Targets 32-bit AXI4 crossbar with register slices |
-| **`PF_SRAM_AHBL_AXI_C0_0`** | `951` *(`375 + 576`)* | `734` *(`158 + 576`)* | `16` | `0` | `32 KB` main AXI4 fabric LSRAM (`0x8000_0000`) |
-| **`cv32e40x_axi4_to_apb3_0` + `COREAPB3_C0_0`** | `130` | `131` | `0` | `0` | Direct registered AXI4-to-APB3 master bridge + 16-slot APB3 decoder |
-| **`cv32e40x_fab_irq_lsram_periph_0`** | `1,000` *(`964 + 36`)* | `499` *(`463 + 36`)* | `1` | `0` | 16-Fast-IRQ + `MEIP` generator, periodic timer & `1 KB` Dual-Port `RAM1K20` |
-| **Clocking, Reset & JTAG Macros** | `260` | `34` | `0` | `0` | `PF_CCC_SPLASH_FAST` (`1` PLL), `CORERESET_PF`, `PF_INIT_MONITOR` (`1` `INIT`), `COREJTAGDEBUG` (`1` `UJTAG`) |
-| **Total `CPU_SYS_SPLASH_OPTIMIZED` (`MPF300T`)** | **`14,360 / 299,544` (`4.79%`)** | **`6,262 / 299,544` (`2.09%`)** | **`17 / 952` (`1.79%`)** | **`4 / 924` (`0.43%`)** | **`15,229` Logic Elements (`5.08%`), `0` uSRAM, `2 / 244` User I/Os (`0.82%`)** |
+| **`register_file_i`** | `1,467` | `992` | `0` | `5.41 mW` | 32-entry × 32-bit dual-read / single-write GPR file |
+| **`if_stage_i`** *(Prefetch, Align Buffer, RVC Decoder, OBI)* | `1,385` | `333` | `0` | `5.14 mW` | Instruction fetch, `+2` word-straddling aligner & 16-bit RV32C expander |
+| **`id_stage_i`** *(RV32I/M Decoders & PC Target)* | `733` | `238` | `0` | `2.30 mW` | Instruction decode, operand muxing & branch target adder |
+| **`ex_stage_i` + `alu_i`** *(ALU, Barrel Shifter & CLZ)* | `731` | `139` | `0` | `2.07 mW` | 32-bit ALU, single-cycle barrel shifter, `ff_one` CLZ & forwarding |
+| **`mul.mult_i`** *(`4× MACC_PA` Fast Multiplier)* | `281` *(`137 + 144`)* | `178` *(`34 + 144`)* | `4` | `3.07 mW` | 4-cycle `108 MHz` `32×32` multiplier (`2.37 mW` in DSP slices + `0.70 mW` sum logic) |
+| **`div.div_i`** *(Pipelined Divider)* | `306` | `142` | `0` | `1.12 mW` | Registered-CLZ / registered-negation `DIV`/`DIVU`/`REM`/`REMU` unit |
+| **`load_store_unit_i` + `wb_stage_i`** | `412` | `85` | `0` | `0.95 mW` | Data OBI master, hardware misaligned split FSM & writeback stage |
+| **`cs_registers_i`** *(Machine/Debug CSRs & `Zihpm`)* | `578` | `471` | `0` | `3.80 mW` | `mstatus`, `mtvec`, `mepc`, `mcause`, `mcycle`, `minstret`, `mhpmcounter3`, `dcsr`/`dpc` |
+| **`debug_triggers_i`** *(`DBG_NUM_TRIGGERS = 1`)* | `1,287` | `77` | `0` | `3.03 mW` | Optional hardware address/instruction match trigger (`tdata1`/`tdata2`) |
+| **`controller_i` + `int_controller_i` + `sleep_unit_i`** | `580` | `40` | `0` | `1.32 mW` | Pipeline hazard/stall bypass, trap arbitration & `WFI` sleep control |
+| **Core Inter-Stage Routing Nets** | — | — | — | `9.45 mW` | Top-of-core operand, writeback & control buses across pipeline stages |
+| **Total `cv32e40x_core`** | **`7,760` (`2.59%`)** | **`2,695` (`0.90%`)** | **`4` (`0.43%`)** | **`37.64 mW`** | **Standalone RV32IMC processor core** |
 
-*(Note: Total `DFF` count `6,262` reflects post-compile register packing/merging across top-level nets.)*
+#### B. CPU Wrapper Modules Inside `cv32e40x_pf_top`
 
-### 6.2 Multi-Corner Post-Layout Timing (`SmartTime`, `0..100 °C`, `1.0185..1.0815 V`)
+| Wrapper Module (`src/hdl/`) | 4LUT | DFF | LSRAM | Dynamic Power (`mW`) | Role |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`u_jtag_dtm` + `u_debug_module`** | `2,262` | `611` | `0` | `7.67 mW` | IEEE 1149.1 TAP, 4-phase CDC & RISC-V v0.13.2 Execution-Based Debug Module |
+| **`u_clint`** | `735` | `227` | `0` | `2.43 mW` | Memory-mapped 64-bit `MTIME`, `MTIMECMP`, `MTIME_PRESCALER`, and `MSIP` |
+| **`u_instr_obi_to_axi4` + `u_data_obi_to_axi4` + port nets** | `36` | `92` | `0` | `3.93 mW` | Instruction & Data OBI v1.5 to 32-bit AXI4 master bridges & AXI port nets |
+| **Total CPU Wrapper Extras** | **`3,033` (`1.01%`)** | **`930` (`0.31%`)** | **`0`** | **`14.03 mW`** | **Optional built-in debug, timer & AXI4 bridge layer (`INTERNAL_JTAG_DM=1`, `INTERNAL_CLINT=1`)** |
+
+#### C. Rest of the Reference Design SoC
+
+| Reference Design Block | 4LUT *(Fabric + Ifc)* | DFF *(Fabric + Ifc)* | LSRAM (`20K`) | Dynamic Power (`mW`) | Role |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`PF_CCC_SPLASH_FAST_0`** *(PLL + Global Clock Tree)* | `0` | `0` | `0` | `16.18 mW` | `50 MHz -> 108 MHz` PLL (`1` of `8`) & chip-wide `GL0` clock distribution |
+| **`PF_SRAM_AHBL_AXI_C0_0`** | `951` *(`375 + 576`)* | `734` *(`158 + 576`)* | `16` | `7.58 mW` | `32 KB` main AXI4 fabric LSRAM (`0x8000_0000`) |
+| **`COREAXI4INTERCONNECT_C0_0`** | `1,231` | `1,239` | `0` | `5.01 mW` | `2` Initiators × `2` Targets 32-bit AXI4 crossbar with register slices |
+| **`cv32e40x_fab_irq_lsram_periph_0`** | `1,000` *(`964 + 36`)* | `499` *(`463 + 36`)* | `1` | `3.47 mW` | 16-Fast-IRQ + `MEIP` stimulus, periodic timer & `1 KB` Dual-Port `RAM1K20` |
+| **`cv32e40x_axi4_to_apb3_0` + `COREAPB3_C0_0`** | `130` | `131` | `0` | `0.41 mW` | Direct registered AXI4-to-APB3 master bridge + 16-slot APB3 decoder |
+| **`COREJTAGDEBUG_C0_0` + `CORERESET_PF` + `PF_INIT_MONITOR` + I/O** | `255` | `34` | `0` | `2.29 mW` | `UJTAG` wrapper, power-on reset synchronizer, `50 MHz` `REF_CLK_0` I/O & top nets |
+| **Total Rest of Reference Design** | **`3,567` (`1.19%`)** | **`2,637` (`0.88%`)** | **`17` (`1.79%`)** | **`34.94 mW`** | **SoC interconnect, memories, APB test peripheral, clocking & reset** |
+
+### 6.3 Multi-Corner Post-Layout Timing (`SmartTime`, `0..100 °C`, `1.0185..1.0815 V`)
 
 | Clock Domain | Target Frequency | Period | Worst Setup Slack (`slow_lv_ht`) | Worst Hold Slack (`fast_hv_lt`) | Post-Layout $F_{\max}$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`PF_CCC_SPLASH_FAST_0/.../OUT0`** *(Fabric `GL0`)* | `108.00 MHz` | `9.259 ns` | **`+1.630 ns`** | **`+0.066 ns`** | **`133.4 MHz`** |
 | **`TCK`** *(JTAG `UJTAG`)* | `30.00 MHz` | `33.330 ns` | **`+6.177 ns`** | **`+0.002 ns`** | `> 36.8 MHz` |
 
-### 6.3 SmartPower Estimation (`VERIFYPOWER`, Typical Process / Active Mode, Production Data)
+### 6.4 Device-Wide SmartPower Summary by Type & Supply Rail (`VERIFYPOWER`, Typical / Active)
 
 #### Breakdown by Functional Type
 
 | Category | Power (`mW`) | Share of Total |
 | :--- | :---: | :---: |
-| **Core Static (`1.05V VDD`)** | `119.819 mW` | `57.9%` |
+| **Core Static (`1.05V VDD` die-wide leakage)** | `119.819 mW` | `57.9%` |
 | **Other Rails Static** | `0.450 mW` | `0.2%` |
-| *Subtotal: Static Power* | *`120.269 mW`* | *`58.1%`* |
+| *Subtotal: Device Static Power* | *`120.269 mW`* | *`58.1%`* |
 | **Net Switching** | `48.012 mW` | `23.2%` |
 | **Gate / Register Logic** | `31.622 mW` | `15.3%` |
 | **Memory (`17` LSRAM blocks)** | `4.226 mW` | `2.0%` |
 | **DSP (`4 × MACC_PA`)** | `2.373 mW` | `1.1%` |
 | **I/O** | `0.380 mW` | `0.2%` |
-| *Subtotal: Dynamic Power (`@ 108 MHz`)* | *`86.614 mW`* | *`41.9%`* |
+| *Subtotal: Design Dynamic Power (`@ 108 MHz`)* | *`86.614 mW`* | *`41.9%`* |
 | **Total On-Chip Power** | **`206.883 mW`** | **`100.0%`** |
 
 #### Breakdown by Supply Rail
