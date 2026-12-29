@@ -1,0 +1,6 @@
+[submodule "ext_repos/cv32e40x"]
+	path = ext_repos/cv32e40x
+	url = https://github.com/openhwfoundation/cv32e40x.git
+[submodule "ext_repos/platform"]
+	path = ext_repos/platform
+	url = https://github.com/Mi-V-Soft-RISC-V/platform.git
