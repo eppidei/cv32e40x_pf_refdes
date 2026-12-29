@@ -66,14 +66,14 @@ soc {
 
 ext_repos {
     base_dir     "ext_repos"
-    default_mode "subtree"
+    default_mode "submodule"
     repos {
         {
             name   "cv32e40x"
             url    "https://github.com/openhwfoundation/cv32e40x.git"
             ref    "master"
             commit "d952cd63bc1b4eb58cd893c28ef8283c781e345e"
-            mode   "subtree"
+            mode   "submodule"
             squash 1
         }
         {
@@ -81,7 +81,7 @@ ext_repos {
             url    "https://github.com/Mi-V-Soft-RISC-V/platform.git"
             ref    "main"
             commit "4f72a3df85bd8456cab07cbcb6e6eed63f4950e9"
-            mode   "subtree"
+            mode   "submodule"
             squash 1
         }
     }

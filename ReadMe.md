@@ -46,7 +46,7 @@ Every build loads **all 6 `CPU_SYS*` SmartDesigns** into the generated Libero pr
 - **[Hardware Architecture & Memory Map](docs/ARCHITECTURE.md)** — `CPU_SYS*` topology, `4x MACC_PA` Fast (`108 MHz`) vs. Behavioral (`78 MHz`) M-extension, clock/reset/JTAG CDC design, AXI4 & APB3 memory map, and the 16-Fast-IRQ / Timer / `RAM1K20` LSRAM fabric peripheral.
 - **[Firmware, HAL & SoftConsole Guide](docs/FIRMWARE_AND_HAL.md)** — `cv32e40x_hal` reference, 128-byte aligned vectored trap table, zero-modification compatibility with Microchip's `platform` (`miv_rv32_hal`), and OpenOCD/GDB hardware debugging.
 - **[CPU Self-Test, Fabric IRQ Suite & Benchmark](docs/SELFTEST_AND_BENCHMARK.md)** — 12-suite ISA/CSR/hazard/IRQ self-test (`g_selftest_report`), AXI4-to-APB3 & 16-IRQ/LSRAM verification (`g_fabric_test_report`), 6-kernel benchmark (`g_benchmark_report`), and Splash Kit silicon results.
-- **[Build Automation & Git Workflow](docs/BUILD_AUTOMATION.md)** — `BuildCfg` customization, CLI flags, manually switching or editing loaded `CPU_SYS*` SmartDesigns in Libero GUI, and pinned Git subtree management (`scripts/` & `ext_repos/`).
+- **[Build Automation & Git Workflow](docs/BUILD_AUTOMATION.md)** — `BuildCfg` customization, CLI flags, manually switching or editing loaded `CPU_SYS*` SmartDesigns in Libero GUI, and pinned Git submodule / `scripts/` subtree management.
 
 ---
 
@@ -57,7 +57,7 @@ cv32e40x_pf_refdes/
 ├── build.bat / build.sh       # Turnkey headless CLI launchers (Libero + SoftConsole)
 ├── docs/                      # Architecture, HAL, self-test/benchmark, and build guides
 ├── scripts/                   # LiberoScript automation framework (git subtree)
-├── ext_repos/                 # Pinned upstream Git subtrees (cv32e40x & Microchip platform)
+├── ext_repos/                 # Pinned upstream Git submodules (cv32e40x & Microchip platform)
 ├── src/
 │   ├── BuildCfg*.tcl          # Default Splash Kit config + per-board/flavour BuildCfg files
 │   ├── CPU_SYS*_recursive.tcl # Hierarchical SmartDesign builders (all 6 loaded into project)

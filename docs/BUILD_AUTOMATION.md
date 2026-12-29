@@ -60,20 +60,23 @@ Because `only_active_top` is set to `0` across `src/BuildCfg*.tcl`, **every proj
 
 ---
 
-## 4. Pinned External Repositories & Subtree Maintenance
+## 4. Pinned External Submodules (`ext_repos/`) & `scripts/` Subtree Maintenance
 
-External dependencies are pinned to exact hardware-verified 40-character commit SHAs in `src/BuildCfg*.tcl` (`ext_repos` section, `subtree` mode by default):
+External third-party dependencies are managed as **Git submodules** (`mode "submodule"`) pinned to exact hardware-verified 40-character commit SHAs in `src/BuildCfg*.tcl`:
 
 - **OpenHW CV32E40X (`ext_repos/cv32e40x`):** `https://github.com/openhwfoundation/cv32e40x.git` @ `d952cd63bc1b4eb58cd893c28ef8283c781e345e`
 - **Microchip Mi-V Platform (`ext_repos/platform`):** `https://github.com/Mi-V-Soft-RISC-V/platform.git` @ `4f72a3df85bd8456cab07cbcb6e6eed63f4950e9`
 
-To intentionally advance to a newer upstream commit later, update the `commit` SHA in `src/BuildCfg*.tcl` and run:
+### Automatic Clone & Version Updating
+- **Fresh Clone:** Even if you clone without `--recurse-submodules`, running `.\build.bat` automatically initializes and checks out both submodules at their exact verified commits.
+- **Switching to Another Specific Commit or Tag:** Update the `commit` SHA (or tag) in `src/BuildCfg*.tcl` and run `.\build.bat`. `SyncExtRepos` automatically detects that `ext_repos/<name>` differs from `BuildCfg`, fetches, checks out the new commit, and stages the updated submodule gitlink (`git add ext_repos/<name>`) ready to commit.
+- **Advancing to Latest Upstream Branch Tip:** Set `commit ""` (leaving `ref "master"` / `"main"`) in `src/BuildCfg*.tcl` and run:
+  ```powershell
+  .\build.bat UPDATE_EXT_REPOS SKIP_BUILD SKIP_PROG
+  ```
+  `SyncExtRepos` will pull the latest upstream commit on `ref`, stage the updated submodule pointer, and print the new 40-character SHA in the build log so you can re-pin `commit "<new_sha>"` after verification.
 
-```powershell
-.\build.bat UPDATE_EXT_REPOS SKIP_BUILD SKIP_PROG
-```
-
-To pull or push updates for the `scripts/` (`LiberoScript`) automation subtree:
+### `scripts/` (`LiberoScript`) Subtree Maintenance
 
 ```powershell
 # Recreate empty git-ignored workspace folders after a fresh clone
