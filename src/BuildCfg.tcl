@@ -1,7 +1,7 @@
 # ==============================================================================
 # Microchip Libero SoC Automation Framework (v2.6)
 # Target      : MPF300 Splash Kit — Fast 4x MACC_PA Flavour (DEFAULT BuildCfg)
-# Top Module  : CPU_SYS_SPLASH (50 MHz REF_CLK_0 H7 -> 108 MHz Fabric Clock)
+# Top Module  : CPU_SYS_SPLASH_OPTIMIZED (50 MHz REF_CLK_0 H7 -> 108 MHz Fabric Clock)
 # Device      : PolarFire MPF300T-1FCG484E @ 1.05V
 # Usage       : .\build.bat
 #
@@ -27,7 +27,7 @@ environment {
 
 project {
     name            "cv32e40x_mpf300_splash"
-    top_level       "CPU_SYS_SPLASH"
+    top_level       "CPU_SYS_SPLASH_OPTIMIZED"
     only_active_top 0
     recursive_tops  {}
     vault_location  ""

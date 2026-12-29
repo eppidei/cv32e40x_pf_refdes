@@ -30,11 +30,11 @@ Every build loads **all 6 `CPU_SYS*` SmartDesigns** into the generated Libero pr
 
 | Board | Device (`1.05V`) | Ref Clock | M-Extension Flavour | Active Root | CLI Command |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **MPF300 Splash Kit** *(Default)* | `MPF300T-1FCG484E` | `50 MHz` | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_SPLASH` | `.\build.bat` |
+| **MPF300 Splash Kit** *(Default)* | `MPF300T-1FCG484E` | `50 MHz` | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_SPLASH_OPTIMIZED` | `.\build.bat` |
 | **MPF300 Splash Kit** | `MPF300T-1FCG484E` | `50 MHz` | Behavioral (`78 MHz`) | `CPU_SYS_SPLASH_ORIG` | `.\build.bat cfg:BuildCfg_mpf300_splash_orig` |
-| **MPF300 Video Kit** | `MPF300T-1FCG1152E` | `27 MHz` | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_VIDEO` | `.\build.bat cfg:BuildCfg_mpf300_video` |
+| **MPF300 Video Kit** | `MPF300T-1FCG1152E` | `27 MHz` | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_VIDEO_OPTIMIZED` | `.\build.bat cfg:BuildCfg_mpf300_video` |
 | **MPF300 Video Kit** | `MPF300T-1FCG1152E` | `27 MHz` | Behavioral (`78 MHz`) | `CPU_SYS_VIDEO_ORIG` | `.\build.bat cfg:BuildCfg_mpf300_video_orig` |
-| **MPFS250 SoC Video Kit** \* | `MPFS250TS-1FCG1152I` | `148.5 MHz` | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS` | `.\build.bat cfg:BuildCfg_mpfs250_video` |
+| **MPFS250 SoC Video Kit** \* | `MPFS250TS-1FCG1152I` | `148.5 MHz` | **Fast `4x MACC_PA` (`108 MHz`)** | `CPU_SYS_OPTIMIZED` | `.\build.bat cfg:BuildCfg_mpfs250_video` |
 | **MPFS250 SoC Video Kit** \* | `MPFS250TS-1FCG1152I` | `148.5 MHz` | Behavioral (`78 MHz`) | `CPU_SYS_ORIG` | `.\build.bat cfg:BuildCfg_mpfs250_video_orig` |
 
 > \* `MPFS250TS` requires a Libero Gold/Platinum license; all `MPF300T` configurations build with the free Libero Silver license.

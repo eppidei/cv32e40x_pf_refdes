@@ -64,7 +64,7 @@ Auto-detects **`108 MHz` Fast `4x MACC_PA`** vs. **`78 MHz` Behavioral** hardwar
 | `k5_axi_mem_crc` | Sequential 32-bit LSRAM Read, Write, Copy & CRC-32 | `OBI -> AXI4 -> CoreAXI4Interconnect -> PF_SRAM_AHBL_AXI` MB/s bandwidth |
 | `k6_irq_latency` | `64` vectored CLINT `MSIP` traps | End-to-end interrupt entry, context save/restore & `mret` round-trip latency |
 
-### Verified MPF300 Splash Kit Hardware Baseline (`CPU_SYS_SPLASH` @ `108 MHz`)
+### Verified MPF300 Splash Kit Hardware Baseline (`CPU_SYS_SPLASH_OPTIMIZED` @ `108 MHz`)
 - `g_selftest_report`: **`0xC0FFEE00`** (`12/12` passed, `0x0FFF`)
 - `g_fabric_test_report`: **`0xFAB10000`** (`2/2` passed, `66` fabric IRQs served, `32/32` timely `RAM1K20` frames, `0` errors)
 - `g_benchmark_report`: **`0xBE4C0000`** (`family_perf_score = 842`, `arch_score_per_mhz = 78`, `combined_checksum = 0x64D4D6B9`)

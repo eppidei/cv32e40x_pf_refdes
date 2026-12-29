@@ -48,7 +48,7 @@
 
 ## 3. Inspecting & Manually Editing All 6 `CPU_SYS*` SmartDesigns in Libero GUI
 
-Because `only_active_top` is set to `0` across `src/BuildCfg*.tcl`, **every project generation loads all six `CPU_SYS*` SmartDesigns** (`CPU_SYS_SPLASH`, `CPU_SYS_SPLASH_ORIG`, `CPU_SYS_VIDEO`, `CPU_SYS_VIDEO_ORIG`, `CPU_SYS`, and `CPU_SYS_ORIG`) into `build/<project_name>.prjx` while deduplicating shared RTL and IP cores:
+Because `only_active_top` is set to `0` across `src/BuildCfg*.tcl`, **every project generation loads all six `CPU_SYS*` SmartDesigns** (`CPU_SYS_SPLASH_OPTIMIZED`, `CPU_SYS_SPLASH_ORIG`, `CPU_SYS_VIDEO_OPTIMIZED`, `CPU_SYS_VIDEO_ORIG`, `CPU_SYS_OPTIMIZED`, and `CPU_SYS_ORIG`) into `build/<project_name>.prjx` while deduplicating shared RTL and IP cores:
 
 1. Open `build/<project_name>.prjx` in **Libero SoC 2025.1**.
 2. In the **Design Hierarchy** tab, double-click any `CPU_SYS*` SmartDesign to inspect or compare its clocking (`PF_CCC_*`), reset/Init Monitor wiring, or CPU parameters, and edit canvases in-place without starting from scratch.

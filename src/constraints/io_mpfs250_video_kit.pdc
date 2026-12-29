@@ -2,7 +2,7 @@
 # Microchip I/O Physical Design Constraints (PDC)
 # Target Board : PolarFire SoC Video Kit (MPFS250-VIDEO-KIT / AN4723)
 # Family / Die : PolarFireSoC / MPFS250TS / Package: FCG1152 / 1.05V / IND
-# Top Modules  : CPU_SYS (Fast 4x MACC_PA) & CPU_SYS_ORIG (Behavioral)
+# Top Modules  : CPU_SYS_OPTIMIZED (Fast 4x MACC_PA) & CPU_SYS_ORIG (Behavioral)
 # ==============================================================================
 # BOARD CLOCK & RESET NOTES (verified against mpfs_an4723_v2025p1_df_new):
 #   1. Reference Clock (REF_CLK_PAD_P = AF29, REF_CLK_PAD_N = AF30, 148.5 MHz):

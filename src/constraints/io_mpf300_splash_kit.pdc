@@ -2,7 +2,7 @@
 # Microchip I/O Physical Design Constraints (PDC)
 # Target Board : PolarFire Splash Kit (MPF300-SPLASH-KIT / AN4597)
 # Family / Die : PolarFire / MPF300T (or MPF300TS) / Package: FCG484
-# Top Modules  : CPU_SYS_SPLASH (Fast 4x MACC_PA) & CPU_SYS_SPLASH_ORIG (Behavioral)
+# Top Modules  : CPU_SYS_SPLASH_OPTIMIZED (Fast 4x MACC_PA) & CPU_SYS_SPLASH_ORIG (Behavioral)
 # Reference    : mpf_an4597_df/HW/Splash_Kit/Libero_Project/constraint/io/io_constraints.pdc
 # ==============================================================================
 # HARDWARE NOTES FOR MPF300-SPLASH-KIT:
@@ -68,7 +68,7 @@ set_io -port_name {EXT_RST_N} \
 
 # ------------------------------------------------------------------------------
 # Optional MPF300-SPLASH-KIT Peripherals (from mpf_an4597_df io_constraints.pdc)
-# Uncomment when adding CoreUARTapb or CoreGPIO LEDs / switches to CPU_SYS_SPLASH
+# Uncomment when adding CoreUARTapb or CoreGPIO LEDs / switches to CPU_SYS_SPLASH_OPTIMIZED
 # ------------------------------------------------------------------------------
 # FTDI USB-UART Bridge (Bank 4, LVCMOS33):
 # set_io -port_name {RX}              -pin_name R5 -fixed true -io_std LVCMOS33 -DIRECTION INPUT

@@ -6,7 +6,7 @@
 
 ## 1. System Topology (`CPU_SYS*`)
 
-All six SmartDesign top levels (`CPU_SYS_SPLASH`, `CPU_SYS_SPLASH_ORIG`, `CPU_SYS_VIDEO`, `CPU_SYS_VIDEO_ORIG`, `CPU_SYS`, and `CPU_SYS_ORIG`) implement the same processor, interconnect, memory, debug, and fabric verification subsystem:
+All six SmartDesign top levels (`CPU_SYS_SPLASH_OPTIMIZED`, `CPU_SYS_SPLASH_ORIG`, `CPU_SYS_VIDEO_OPTIMIZED`, `CPU_SYS_VIDEO_ORIG`, `CPU_SYS_OPTIMIZED`, and `CPU_SYS_ORIG`) implement the same processor, interconnect, memory, debug, and fabric verification subsystem:
 
 ```mermaid
 flowchart LR
@@ -30,9 +30,9 @@ flowchart LR
 
 | Board | SmartDesign Roots | Reference Clock Input | Init Monitor & Reset | Fabric Clock (`GL0`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **MPF300 Splash Kit** (`MPF300T-1FCG484E`) | `CPU_SYS_SPLASH` / `CPU_SYS_SPLASH_ORIG` | `50 MHz` single-ended (`H7` `REF_CLK_0` -> `CLKINT`) | `PF_INIT_MONITOR_C0` (`BANK_4_VDDI_STATUS`) + `EXT_RST_N` (`E13`) | `108 MHz` (`+1.630 ns` setup slack, $F_{\max} = 133.4\text{ MHz}$) / `78 MHz` |
-| **MPF300 Video Kit** (`MPF300T-1FCG1152E`) | `CPU_SYS_VIDEO` / `CPU_SYS_VIDEO_ORIG` | `27 MHz` single-ended (`AH24` `CLK_IN` -> `CLKINT`) | `PF_INIT_MONITOR_C0` (`BANK_1_VDDI_STATUS`) + `EXT_RST_N` (`AL27`) | `108 MHz` / `78 MHz` |
-| **MPFS250 SoC Video Kit** (`MPFS250TS-1FCG1152I`) | `CPU_SYS` / `CPU_SYS_ORIG` | `148.5 MHz` differential XCVR (`AF29`/`AF30` -> `PF_XCVR_REF_CLK_C0`) | `PFSOC_INIT_MONITOR_C0` + board `DEVRST_N` / JTAG `ndmreset` | `108 MHz` / `78 MHz` |
+| **MPF300 Splash Kit** (`MPF300T-1FCG484E`) | `CPU_SYS_SPLASH_OPTIMIZED` / `CPU_SYS_SPLASH_ORIG` | `50 MHz` single-ended (`H7` `REF_CLK_0` -> `CLKINT`) | `PF_INIT_MONITOR_C0` (`BANK_4_VDDI_STATUS`) + `EXT_RST_N` (`E13`) | `108 MHz` (`+1.630 ns` setup slack, $F_{\max} = 133.4\text{ MHz}$) / `78 MHz` |
+| **MPF300 Video Kit** (`MPF300T-1FCG1152E`) | `CPU_SYS_VIDEO_OPTIMIZED` / `CPU_SYS_VIDEO_ORIG` | `27 MHz` single-ended (`AH24` `CLK_IN` -> `CLKINT`) | `PF_INIT_MONITOR_C0` (`BANK_1_VDDI_STATUS`) + `EXT_RST_N` (`AL27`) | `108 MHz` / `78 MHz` |
+| **MPFS250 SoC Video Kit** (`MPFS250TS-1FCG1152I`) | `CPU_SYS_OPTIMIZED` / `CPU_SYS_ORIG` | `148.5 MHz` differential XCVR (`AF29`/`AF30` -> `PF_XCVR_REF_CLK_C0`) | `PFSOC_INIT_MONITOR_C0` + board `DEVRST_N` / JTAG `ndmreset` | `108 MHz` / `78 MHz` |
 
 - **Sleep Clock Gating (`src/hdl/cv32e40x_clock_gate.sv`):** Maps CV32E40X's `core_sleep_o` clock gate directly onto PolarFire's glitch-free hard global clock buffer (`ICB_CLKINT`).
 - **JTAG Timing & Asynchronous CDC (`src/constraints/cv32e40x_jtag_cdc.sdc`):** Constrains `TCK` at `30 MHz` (`33.330 ns`) and isolates `TCK` via an asynchronous `set_clock_groups` rule from all board reference and PLL clocks.
@@ -43,7 +43,7 @@ flowchart LR
 
 Upstream `ext_repos/cv32e40x` remains 100% unmodified. Drop-in replacements `src/hdl/cv32e40x_mult.sv` and `src/hdl/cv32e40x_div.sv` support both architectures via a compile-time macro:
 
-1. **PolarFire Fast Architecture (`PF_FAST_ARCH = 1`, default in `CPU_SYS_SPLASH` / `CPU_SYS_VIDEO` / `CPU_SYS`):**
+1. **PolarFire Fast Architecture (`PF_FAST_ARCH = 1`, default in `CPU_SYS_SPLASH_OPTIMIZED` / `CPU_SYS_VIDEO_OPTIMIZED` / `CPU_SYS_OPTIMIZED`):**
    - **Multiplier (`4x MACC_PA`):** Decomposes `32×32` signed/unsigned products (`MUL`, `MULH`, `MULHSU`, `MULHU`) across **4 parallel PolarFire `MACC_PA` hard `18×18` DSP blocks** with internal input (`A_BYPASS=0`, `B_BYPASS=0`) and output (`P_BYPASS=0`) pipeline registers enabled, completing every multiply instruction in 4 clock cycles at `>130 MHz` completely transparently to software.
    - **Divider:** Registers operand leading-zero count (`cnt_q`) before barrel-shifting and registers final two's-complement negation (`result_q`) before asserting `valid_o`, breaking the combinational `CLZ -> ALU shifter` and `negation -> WB forwarding` critical paths.
 2. **Original Behavioral Architecture (`PF_FAST_ARCH = 0`, enabled via `+define+CV32E40X_ORIG_MULDIV` in `*_ORIG` configs):**

@@ -15,8 +15,8 @@ source components/COREAPB3_C0.tcl
 source components/COREAXI4INTERCONNECT_C0.tcl 
 source components/COREJTAGDEBUG_C0.tcl 
 source components/CORERESET_PF_C0.tcl 
-source components/PF_CCC_VIDEO_FAST.tcl 
+source components/PF_CCC_SPLASH_FAST.tcl 
 source components/PF_INIT_MONITOR_C0.tcl 
 source components/PF_SRAM_AHBL_AXI_C0.tcl 
-source components/CPU_SYS_VIDEO.tcl 
+source components/CPU_SYS_SPLASH_OPTIMIZED.tcl 
 build_design_hierarchy

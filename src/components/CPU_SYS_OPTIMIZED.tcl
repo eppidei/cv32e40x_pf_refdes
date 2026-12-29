@@ -1,24 +1,19 @@
-# Creating SmartDesign "CPU_SYS_SPLASH"
-set sd_name {CPU_SYS_SPLASH}
+# Creating SmartDesign "CPU_SYS_OPTIMIZED"
+set sd_name {CPU_SYS_OPTIMIZED}
 create_smartdesign -sd_name ${sd_name}
 
 # Disable auto promotion of pins of type 'pad'
 auto_promote_pad_pins -promote_all 0
 
 # Create top level Scalar Ports
-sd_create_scalar_port -sd_name ${sd_name} -port_name {EXT_RST_N} -port_direction {IN}
-sd_create_scalar_port -sd_name ${sd_name} -port_name {REF_CLK_0} -port_direction {IN}
+sd_create_scalar_port -sd_name ${sd_name} -port_name {REF_CLK_PAD_N} -port_direction {IN} -port_is_pad {1}
+sd_create_scalar_port -sd_name ${sd_name} -port_name {REF_CLK_PAD_P} -port_direction {IN} -port_is_pad {1}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TCK} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TDI} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TMS} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TRSTB} -port_direction {IN}
 
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TDO} -port_direction {OUT}
-
-
-
-# Add CLKINT_0 instance
-sd_instantiate_macro -sd_name ${sd_name} -macro_name {CLKINT} -instance_name {CLKINT_0}
 
 
 
@@ -39,6 +34,9 @@ sd_instantiate_component -sd_name ${sd_name} -component_name {COREJTAGDEBUG_C0} 
 
 # Add CORERESET_PF_C0_0 instance
 sd_instantiate_component -sd_name ${sd_name} -component_name {CORERESET_PF_C0} -instance_name {CORERESET_PF_C0_0}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {CORERESET_PF_C0_0:EXT_RST_N} -value {VCC}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {CORERESET_PF_C0_0:BANK_x_VDDI_STATUS} -value {VCC}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {CORERESET_PF_C0_0:BANK_y_VDDI_STATUS} -value {VCC}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {CORERESET_PF_C0_0:SS_BUSY} -value {GND}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {CORERESET_PF_C0_0:FF_US_RESTORE} -value {GND}
 
@@ -92,19 +90,6 @@ sd_configure_core_instance -sd_name ${sd_name} -instance_name {cv32e40x_pf_top_0
 sd_save_core_instance_config -sd_name ${sd_name} -instance_name {cv32e40x_pf_top_0}
 sd_update_instance -sd_name ${sd_name} -instance_name {cv32e40x_pf_top_0}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:scan_cg_en_i} -value {GND}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:wu_wfe_i} -value {GND}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_i} -value {GND}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_shv_i} -value {GND}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fencei_flush_req_o}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fencei_flush_ack_i} -value {VCC}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_req_i} -value {GND}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_havereset_o}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_running_o}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_halted_o}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_pc_valid_o}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:jtag_tdo_oe_o}
-sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fetch_enable_i} -value {VCC}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:core_sleep_o}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:boot_addr_i} -value {0x80000000}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mtvec_addr_i} -value {0x80000080}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:dm_halt_addr_i} -value {0xF0000000}
@@ -113,34 +98,28 @@ sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mh
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mimpid_patch_i} -value {GND}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:mcycle_o}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:time_i} -value {GND}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:wu_wfe_i} -value {GND}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_i} -value {GND}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_id_i} -value {GND}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_level_i} -value {GND}
 sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_priv_i} -value {GND}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:clic_irq_shv_i} -value {GND}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fencei_flush_req_o}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fencei_flush_ack_i} -value {VCC}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_req_i} -value {GND}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_havereset_o}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_running_o}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_halted_o}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_pc_valid_o}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_pc_o}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:jtag_tdo_oe_o}
+sd_connect_pins_to_constant -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:fetch_enable_i} -value {VCC}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:core_sleep_o}
 
 
 
-# Add PF_CCC_SPLASH_FAST_0 instance
-sd_instantiate_component -sd_name ${sd_name} -component_name {PF_CCC_SPLASH_FAST} -instance_name {PF_CCC_SPLASH_FAST_0}
-
-
-
-# Add PF_INIT_MONITOR_C0_0 instance
-sd_instantiate_component -sd_name ${sd_name} -component_name {PF_INIT_MONITOR_C0} -instance_name {PF_INIT_MONITOR_C0_0}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:PCIE_INIT_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_INIT_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:SRAM_INIT_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_0_CALIB_STATUS}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_1_CALIB_STATUS}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_1_VDDI_STATUS}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:XCVR_INIT_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_INIT_FROM_SNVM_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_INIT_FROM_UPROM_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_INIT_FROM_SPI_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:SRAM_INIT_FROM_SNVM_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:SRAM_INIT_FROM_UPROM_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:SRAM_INIT_FROM_SPI_DONE}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:AUTOCALIB_DONE}
+# Add PF_CCC_MPFS_FAST_0 instance
+sd_instantiate_component -sd_name ${sd_name} -component_name {PF_CCC_MPFS_FAST} -instance_name {PF_CCC_MPFS_FAST_0}
 
 
 
@@ -149,10 +128,30 @@ sd_instantiate_component -sd_name ${sd_name} -component_name {PF_SRAM_AHBL_AXI_C
 
 
 
+# Add PF_XCVR_REF_CLK_C0_0 instance
+sd_instantiate_component -sd_name ${sd_name} -component_name {PF_XCVR_REF_CLK_C0} -instance_name {PF_XCVR_REF_CLK_C0_0}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_XCVR_REF_CLK_C0_0:REF_CLK}
+
+
+
+# Add PFSOC_INIT_MONITOR_C0_0 instance
+sd_instantiate_component -sd_name ${sd_name} -component_name {PFSOC_INIT_MONITOR_C0} -instance_name {PFSOC_INIT_MONITOR_C0_0}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:PCIE_INIT_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:USRAM_INIT_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:SRAM_INIT_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:XCVR_INIT_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:USRAM_INIT_FROM_SNVM_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:USRAM_INIT_FROM_UPROM_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:USRAM_INIT_FROM_SPI_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:SRAM_INIT_FROM_SNVM_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:SRAM_INIT_FROM_UPROM_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:SRAM_INIT_FROM_SPI_DONE}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PFSOC_INIT_MONITOR_C0_0:AUTOCALIB_DONE}
+
+
+
 # Add scalar net connections
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CLKINT_0:A" "REF_CLK_0" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CLKINT_0:Y" "PF_CCC_SPLASH_FAST_0:REF_CLK_0" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:ACLK" "CORERESET_PF_C0_0:CLK" "PF_CCC_SPLASH_FAST_0:OUT0_FABCLK_0" "PF_SRAM_AHBL_AXI_C0_0:ACLK" "cv32e40x_axi4_to_apb3_0:aclk" "cv32e40x_fab_irq_lsram_periph_0:pclk" "cv32e40x_pf_top_0:clk_i" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:ACLK" "CORERESET_PF_C0_0:CLK" "PF_CCC_MPFS_FAST_0:OUT0_FABCLK_0" "PF_SRAM_AHBL_AXI_C0_0:ACLK" "cv32e40x_axi4_to_apb3_0:aclk" "cv32e40x_fab_irq_lsram_periph_0:pclk" "cv32e40x_pf_top_0:clk_i" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:ARESETN" "CORERESET_PF_C0_0:FABRIC_RESET_N" "PF_SRAM_AHBL_AXI_C0_0:ARESETN" "cv32e40x_axi4_to_apb3_0:aresetn" "cv32e40x_fab_irq_lsram_periph_0:presetn" "cv32e40x_pf_top_0:rst_ni" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TCK" "TCK" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TDI" "TDI" }
@@ -164,12 +163,13 @@ sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TGT_TMS_0" "
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TGT_TRSTN_0" "cv32e40x_pf_top_0:jtag_trstn_i" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TMS" "TMS" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TRSTB" "TRSTB" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:BANK_x_VDDI_STATUS" "CORERESET_PF_C0_0:BANK_y_VDDI_STATUS" "PF_INIT_MONITOR_C0_0:BANK_4_VDDI_STATUS" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:EXT_RST_N" "EXT_RST_N" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:FPGA_POR_N" "PF_INIT_MONITOR_C0_0:FABRIC_POR_N" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:INIT_DONE" "PF_INIT_MONITOR_C0_0:DEVICE_INIT_DONE" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_LOCK" "PF_CCC_SPLASH_FAST_0:PLL_LOCK_0" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_POWERDOWN_B" "PF_CCC_SPLASH_FAST_0:PLL_POWERDOWN_N_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:FPGA_POR_N" "PFSOC_INIT_MONITOR_C0_0:FABRIC_POR_N" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:INIT_DONE" "PFSOC_INIT_MONITOR_C0_0:DEVICE_INIT_DONE" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_LOCK" "PF_CCC_MPFS_FAST_0:PLL_LOCK_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_POWERDOWN_B" "PF_CCC_MPFS_FAST_0:PLL_POWERDOWN_N_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"PF_CCC_MPFS_FAST_0:REF_CLK_0" "PF_XCVR_REF_CLK_C0_0:FAB_REF_CLK" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"PF_XCVR_REF_CLK_C0_0:REF_CLK_PAD_N" "REF_CLK_PAD_N" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"PF_XCVR_REF_CLK_C0_0:REF_CLK_PAD_P" "REF_CLK_PAD_P" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"cv32e40x_fab_irq_lsram_periph_0:ndmreset_i" "cv32e40x_pf_top_0:ndmreset_o" }
 
 # Add bus net connections
@@ -187,5 +187,5 @@ sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:AXI4m
 auto_promote_pad_pins -promote_all 1
 # Save the SmartDesign 
 save_smartdesign -sd_name ${sd_name}
-# Generate SmartDesign "CPU_SYS_SPLASH"
+# Generate SmartDesign "CPU_SYS_OPTIMIZED"
 generate_component -component_name ${sd_name}

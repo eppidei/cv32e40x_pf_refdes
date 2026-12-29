@@ -3,7 +3,7 @@
  * @brief Default FPGA hardware design configuration for CV32E40X on PolarFire.
  *
  * Customize SYS_CLK_FREQ and peripheral base addresses to match your Libero
- * SmartDesign memory map (CPU_SYS / CPU_SYS_ORIG).
+ * SmartDesign memory map (CPU_SYS*_OPTIMIZED / CPU_SYS*_ORIG).
  ******************************************************************************/
 #ifndef FPGA_DESIGN_CONFIG_H_
 #define FPGA_DESIGN_CONFIG_H_
@@ -37,7 +37,7 @@
 /* Pure-Fabric 16-Fast-IRQ + Periodic Timer + Dual-Port LSRAM APB3 Peripheral (Slot 7) */
 #define CV32E40X_FAB_PERIPH_BASE_ADDR   0x77000000UL
 
-/* Uncomment (or define in compiler flags) once CoreUARTapb is added to CPU_SYS
+/* Uncomment (or define in compiler flags) once CoreUARTapb is added to CPU_SYS*
  * to route printf() / scanf() automatically through CoreUARTapb:
  */
 /* #define MSCC_STDIO_THRU_CORE_UART_APB */

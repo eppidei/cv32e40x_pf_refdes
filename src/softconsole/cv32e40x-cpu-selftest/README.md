@@ -8,9 +8,9 @@ Microchip **SoftConsole v2022.2** bare-metal verification and cross-family bench
 
 | Target Board | Libero Project | Board Clock Source | Fast `4x MACC_PA` Root (`108 MHz`) | Original Behavioral Root (`78 MHz`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **MPF300 Splash Kit** (`MPF300T-1FCG484E`, `1.05V`) | `mpf300/cv32e40x_mpf300.prjx` | `50 MHz` (`H7` `REF_CLK_0`) | `CPU_SYS_SPLASH` (`select_mpf_splash_kit.tcl`) | `CPU_SYS_SPLASH_ORIG` (`select_mpf_splash_kit_orig.tcl`) |
-| **MPF300 Video Kit** (`MPF300T-1FCG1152E`, `1.05V`) | `mpf300/cv32e40x_mpf300.prjx` | `27 MHz` (`AH24` `CLK_IN`) | `CPU_SYS_VIDEO` (`select_mpf_video_kit.tcl`) | `CPU_SYS_VIDEO_ORIG` (`select_mpf_video_kit_orig.tcl`) |
-| **MPFS250 SoC Video Kit** (`MPFS250TS-1FCG1152I`, `1.05V`) | `cv32e40x_pf.prjx` | `148.5 MHz` (`AF29`/`AF30` Diff XCVR) | `CPU_SYS` (`select_mpfs250_video_kit.tcl`) | `CPU_SYS_ORIG` (`select_mpfs250_video_kit_orig.tcl`) |
+| **MPF300 Splash Kit** (`MPF300T-1FCG484E`, `1.05V`) | `BuildCfg.tcl` / `BuildCfg_mpf300_splash*.tcl` | `50 MHz` (`H7` `REF_CLK_0`) | `CPU_SYS_SPLASH_OPTIMIZED` | `CPU_SYS_SPLASH_ORIG` |
+| **MPF300 Video Kit** (`MPF300T-1FCG1152E`, `1.05V`) | `BuildCfg_mpf300_video*.tcl` | `27 MHz` (`AH24` `CLK_IN`) | `CPU_SYS_VIDEO_OPTIMIZED` | `CPU_SYS_VIDEO_ORIG` |
+| **MPFS250 SoC Video Kit** (`MPFS250TS-1FCG1152I`, `1.05V`) | `BuildCfg_mpfs250_video*.tcl` | `148.5 MHz` (`AF29`/`AF30` Diff XCVR) | `CPU_SYS_OPTIMIZED` | `CPU_SYS_ORIG` |
 
 ---
 
@@ -88,5 +88,5 @@ Mapped at **`0x7700_0000`** (`CoreAPB3` Slot 7 via `COREAXI4INTERCONNECT_C0` Tar
 3. Inspect **`g_selftest_report`** and **`g_benchmark_report`** in the **Expressions** view:
    - `g_selftest_report.magic_status` == **`0xC0FFEE00`**, `overall_passed` == **`1`**, `passed_mask` == **`0x0FFF`**
    - `g_benchmark_report.magic_status` == **`0xBE4C0000`**, `benchmark_passed` == **`1`**
-   - Compare `g_benchmark_report.family_perf_score`, `total_elapsed_us`, `k1..k6.kops_per_sec`, `axi_copy_mbps`, and `irq_roundtrip_ns` directly across `CPU_SYS_SPLASH` / `CPU_SYS_VIDEO` / `CPU_SYS` (`108 MHz`) vs. `*_ORIG` (`78 MHz`)!
+   - Compare `g_benchmark_report.family_perf_score`, `total_elapsed_us`, `k1..k6.kops_per_sec`, `axi_copy_mbps`, and `irq_roundtrip_ns` directly across `CPU_SYS_SPLASH_OPTIMIZED` / `CPU_SYS_VIDEO_OPTIMIZED` / `CPU_SYS_OPTIMIZED` (`108 MHz`) vs. `*_ORIG` (`78 MHz`)!
    - *Tip:* Set `g_rerun_benchmark_req = 1` in the **Expressions** view and click **Resume** to trigger a fresh benchmark measurement at any time without resetting!

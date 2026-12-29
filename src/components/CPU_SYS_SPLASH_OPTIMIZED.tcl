@@ -1,13 +1,13 @@
-# Creating SmartDesign "CPU_SYS_VIDEO"
-set sd_name {CPU_SYS_VIDEO}
+# Creating SmartDesign "CPU_SYS_SPLASH_OPTIMIZED"
+set sd_name {CPU_SYS_SPLASH_OPTIMIZED}
 create_smartdesign -sd_name ${sd_name}
 
 # Disable auto promotion of pins of type 'pad'
 auto_promote_pad_pins -promote_all 0
 
 # Create top level Scalar Ports
-sd_create_scalar_port -sd_name ${sd_name} -port_name {CLK_IN} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {EXT_RST_N} -port_direction {IN}
+sd_create_scalar_port -sd_name ${sd_name} -port_name {REF_CLK_0} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TCK} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TDI} -port_direction {IN}
 sd_create_scalar_port -sd_name ${sd_name} -port_name {TMS} -port_direction {IN}
@@ -120,8 +120,8 @@ sd_mark_pins_unused -sd_name ${sd_name} -pin_names {cv32e40x_pf_top_0:debug_pc_o
 
 
 
-# Add PF_CCC_VIDEO_FAST_0 instance
-sd_instantiate_component -sd_name ${sd_name} -component_name {PF_CCC_VIDEO_FAST} -instance_name {PF_CCC_VIDEO_FAST_0}
+# Add PF_CCC_SPLASH_FAST_0 instance
+sd_instantiate_component -sd_name ${sd_name} -component_name {PF_CCC_SPLASH_FAST} -instance_name {PF_CCC_SPLASH_FAST_0}
 
 
 
@@ -132,7 +132,7 @@ sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_I
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:SRAM_INIT_DONE}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_0_CALIB_STATUS}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_1_CALIB_STATUS}
-sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_4_VDDI_STATUS}
+sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:BANK_1_VDDI_STATUS}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:XCVR_INIT_DONE}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_INIT_FROM_SNVM_DONE}
 sd_mark_pins_unused -sd_name ${sd_name} -pin_names {PF_INIT_MONITOR_C0_0:USRAM_INIT_FROM_UPROM_DONE}
@@ -150,9 +150,9 @@ sd_instantiate_component -sd_name ${sd_name} -component_name {PF_SRAM_AHBL_AXI_C
 
 
 # Add scalar net connections
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CLKINT_0:A" "CLK_IN" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CLKINT_0:Y" "PF_CCC_VIDEO_FAST_0:REF_CLK_0" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:ACLK" "CORERESET_PF_C0_0:CLK" "PF_CCC_VIDEO_FAST_0:OUT0_FABCLK_0" "PF_SRAM_AHBL_AXI_C0_0:ACLK" "cv32e40x_axi4_to_apb3_0:aclk" "cv32e40x_fab_irq_lsram_periph_0:pclk" "cv32e40x_pf_top_0:clk_i" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CLKINT_0:A" "REF_CLK_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CLKINT_0:Y" "PF_CCC_SPLASH_FAST_0:REF_CLK_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:ACLK" "CORERESET_PF_C0_0:CLK" "PF_CCC_SPLASH_FAST_0:OUT0_FABCLK_0" "PF_SRAM_AHBL_AXI_C0_0:ACLK" "cv32e40x_axi4_to_apb3_0:aclk" "cv32e40x_fab_irq_lsram_periph_0:pclk" "cv32e40x_pf_top_0:clk_i" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:ARESETN" "CORERESET_PF_C0_0:FABRIC_RESET_N" "PF_SRAM_AHBL_AXI_C0_0:ARESETN" "cv32e40x_axi4_to_apb3_0:aresetn" "cv32e40x_fab_irq_lsram_periph_0:presetn" "cv32e40x_pf_top_0:rst_ni" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TCK" "TCK" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TDI" "TDI" }
@@ -164,12 +164,12 @@ sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TGT_TMS_0" "
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TGT_TRSTN_0" "cv32e40x_pf_top_0:jtag_trstn_i" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TMS" "TMS" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"COREJTAGDEBUG_C0_0:TRSTB" "TRSTB" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:BANK_x_VDDI_STATUS" "CORERESET_PF_C0_0:BANK_y_VDDI_STATUS" "PF_INIT_MONITOR_C0_0:BANK_1_VDDI_STATUS" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:BANK_x_VDDI_STATUS" "CORERESET_PF_C0_0:BANK_y_VDDI_STATUS" "PF_INIT_MONITOR_C0_0:BANK_4_VDDI_STATUS" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:EXT_RST_N" "EXT_RST_N" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:FPGA_POR_N" "PF_INIT_MONITOR_C0_0:FABRIC_POR_N" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:INIT_DONE" "PF_INIT_MONITOR_C0_0:DEVICE_INIT_DONE" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_LOCK" "PF_CCC_VIDEO_FAST_0:PLL_LOCK_0" }
-sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_POWERDOWN_B" "PF_CCC_VIDEO_FAST_0:PLL_POWERDOWN_N_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_LOCK" "PF_CCC_SPLASH_FAST_0:PLL_LOCK_0" }
+sd_connect_pins -sd_name ${sd_name} -pin_names {"CORERESET_PF_C0_0:PLL_POWERDOWN_B" "PF_CCC_SPLASH_FAST_0:PLL_POWERDOWN_N_0" }
 sd_connect_pins -sd_name ${sd_name} -pin_names {"cv32e40x_fab_irq_lsram_periph_0:ndmreset_i" "cv32e40x_pf_top_0:ndmreset_o" }
 
 # Add bus net connections
@@ -187,5 +187,5 @@ sd_connect_pins -sd_name ${sd_name} -pin_names {"COREAXI4INTERCONNECT_C0_0:AXI4m
 auto_promote_pad_pins -promote_all 1
 # Save the SmartDesign 
 save_smartdesign -sd_name ${sd_name}
-# Generate SmartDesign "CPU_SYS_VIDEO"
+# Generate SmartDesign "CPU_SYS_SPLASH_OPTIMIZED"
 generate_component -component_name ${sd_name}

@@ -19,5 +19,5 @@ source components/PFSOC_INIT_MONITOR_C0.tcl
 source components/PF_CCC_MPFS_FAST.tcl 
 source components/PF_SRAM_AHBL_AXI_C0.tcl 
 source components/PF_XCVR_REF_CLK_C0.tcl 
-source components/CPU_SYS.tcl 
+source components/CPU_SYS_OPTIMIZED.tcl 
 build_design_hierarchy

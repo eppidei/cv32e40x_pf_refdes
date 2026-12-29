@@ -4,11 +4,11 @@
  *        Benchmark Suite for CV32E40X on PolarFire & PolarFire SoC FPGAs.
  *
  * Designed to evaluate and compare all 6 hardware configurations in the family:
- *   - MPF300 Splash Kit     : CPU_SYS_SPLASH (108 MHz Fast 4x MACC_PA)
+ *   - MPF300 Splash Kit     : CPU_SYS_SPLASH_OPTIMIZED (108 MHz Fast 4x MACC_PA)
  *                             CPU_SYS_SPLASH_ORIG (78 MHz Original Behavioral)
- *   - MPF300 Video Kit      : CPU_SYS_VIDEO (108 MHz Fast 4x MACC_PA)
+ *   - MPF300 Video Kit      : CPU_SYS_VIDEO_OPTIMIZED (108 MHz Fast 4x MACC_PA)
  *                             CPU_SYS_VIDEO_ORIG (78 MHz Original Behavioral)
- *   - MPFS250 SoC Video Kit : CPU_SYS (108 MHz Fast 4x MACC_PA)
+ *   - MPFS250 SoC Video Kit : CPU_SYS_OPTIMIZED (108 MHz Fast 4x MACC_PA)
  *                             CPU_SYS_ORIG (78 MHz Original Behavioral)
  *
  * Key Features:

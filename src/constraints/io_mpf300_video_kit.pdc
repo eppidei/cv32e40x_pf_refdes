@@ -2,7 +2,7 @@
 # Microchip I/O Physical Design Constraints (PDC)
 # Target Board : PolarFire Video and Imaging Kit (MPF300-VIDEO-KIT / AN5270)
 # Family / Die : PolarFire / MPF300T (or MPF300TS) / Package: FCG1152 / 1.05V
-# Top Modules  : CPU_SYS_VIDEO (Fast 4x MACC_PA) & CPU_SYS_VIDEO_ORIG (Behavioral)
+# Top Modules  : CPU_SYS_VIDEO_OPTIMIZED (Fast 4x MACC_PA) & CPU_SYS_VIDEO_ORIG (Behavioral)
 # ==============================================================================
 # BOARD CLOCK & RESET NOTES (verified against mpf_an5270_v2025p1_df & UG0856):
 #   1. Reference Clock (CLK_IN -> Pin AH24, 27 MHz, Bank 1 LVCMOS18):

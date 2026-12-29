@@ -9,7 +9,7 @@
 
 /*
  * System clock driving cv32e40x_pf_top clk_i:
- *   - 108000000UL (108 MHz): Fast 4x MACC_PA flavours (CPU_SYS_SPLASH, CPU_SYS_VIDEO, CPU_SYS)
+ *   - 108000000UL (108 MHz): Fast 4x MACC_PA flavours (CPU_SYS_SPLASH_OPTIMIZED, CPU_SYS_VIDEO_OPTIMIZED, CPU_SYS_OPTIMIZED)
  *   -  78000000UL ( 78 MHz): Original Behavioral flavours (CPU_SYS_SPLASH_ORIG, CPU_SYS_VIDEO_ORIG, CPU_SYS_ORIG)
  */
 #ifndef SYS_CLK_FREQ
