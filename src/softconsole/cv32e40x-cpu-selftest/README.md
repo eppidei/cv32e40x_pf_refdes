@@ -1,6 +1,6 @@
 # CV32E40X PolarFire & PolarFire SoC Comprehensive CPU Self-Test & Benchmark (`cv32e40x-cpu-selftest`)
 
-**SoftConsole v2022.2** bare-metal verification and cross-family benchmarking suite modeled after `miv-rv32-bare-metal-examples`, designed to validate **OpenHW CV32E40X** and evaluate CPU/DSP/AXI4/IRQ performance across all **3 boards × 2 M-extension flavours** (`108 MHz` PolarFire `4x MACC_PA` Fast M-extension vs. `78 MHz` Original Behavioral M-extension) with **zero external peripherals required** (CPU + 32 KB AXI4 LSRAM + built-in CLINT + CoreJTAGDebug at up to `30 MHz` `TCK`).
+**SoftConsole v2022.2** bare-metal verification and cross-family benchmarking suite designed to validate **OpenHW CV32E40X**, the AXI4-to-APB3 / 16-Fast-IRQ / Dual-Port `RAM1K20` fabric verification subsystem, and CPU/DSP/AXI4/IRQ performance across all **3 boards × 2 M-extension flavours** (`108 MHz` PolarFire `4x MACC_PA` Fast M-extension vs. `78 MHz` Original Behavioral M-extension).
 
 ---
 
@@ -75,7 +75,7 @@ Mapped at **`0x7700_0000`** (`CoreAPB3` Slot 7 via `COREAXI4INTERCONNECT_C0` Tar
   1. `k1_alu_ctrl`: CoreMark-style pure RV32IC integer linked-list traversal, token-parser FSM, and insertion sort (`0` `MUL`/`DIV` ops — highlights pure `+38.5%` `108 MHz` vs `78 MHz` clock scaling).
   2. `k2_int32_matmul`: `8×8` 32-bit integer matrix multiply (`32,768` `MUL` MACs — compares 4-cycle `MACC_PA` @ `108 MHz` vs 1-cycle Behavioral `MUL` @ `78 MHz`).
   3. `k3_dsp_q31_fir`: `32`-tap Q1.31 fractional DSP FIR filter (`32,768` `MULH` MACs — highlights `4x MACC_PA` DSP throughput advantage).
-  4. `k4_div_radix_gcd`: Euclidean GCD & base-10 radix conversion (`~4,500` `DIVU`/`REMU`/`REM` ops — compares pipelined `PF_FAST_ARCH` divider @ `108 MHz` vs Behavioral @ `78 MHz`).
+  4. `k4_div_radix_gcd`: Euclidean GCD & base-10 radix conversion (`7,595` `DIVU`/`REMU`/`REM` ops — compares pipelined `PF_FAST_ARCH` divider @ `108 MHz` vs Behavioral @ `78 MHz`).
   5. `k5_axi_mem_crc`: AXI4 LSRAM sequential 32-bit Read, Write, Block Copy & byte-stream IEEE CRC-32 (`axi_read_mbps`, `axi_write_mbps`, `axi_copy_mbps`, `axi_read_cyc_per_word_x100`, `axi_write_cyc_per_word_x100`).
   6. `k6_irq_latency`: Vectored CLINT `MSIP` interrupt latency (`irq_entry_cycles`, `irq_exit_cycles`, `irq_roundtrip_cycles`, `irq_roundtrip_ns`, verified via `mhpmcounter3 == 64`).
 

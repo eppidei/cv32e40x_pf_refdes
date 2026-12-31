@@ -58,7 +58,7 @@ Upstream `ext_repos/cv32e40x` remains 100% unmodified. Drop-in replacements `src
 | `0x0200_0000 .. 0x0200_FFFF` | Internal `cv32e40x_clint` | `MSIP` (`+0x0000`), `MTIMECMP` (`+0x4000`), `MTIME_PRESCALER` (`+0x5000`), `MTIME` (`+0xBFF8`) |
 | `0x7000_0000 .. 0x7FFF_FFFF` | `cv32e40x_axi4_to_apb3` -> `COREAPB3_C0` | 256 MB APB3 fabric peripheral window (`16 × 16 MB` slots, `0x7000_0000` .. `0x7F00_0000`) |
 | `0x7700_0000 .. 0x77FF_FFFF` | `cv32e40x_fab_irq_lsram_periph` (Slot 7) | 16-Fast-IRQ + `MEIP` generator, periodic timer, scratch registers & 1 KB Dual-Port `RAM1K20` LSRAM |
-| `0x8000_0000 .. 0x8000_7FFF` | `PF_SRAM_AHBL_AXI_C0` (Target 0) | **32 KB** AXI4 fabric LSRAM (`.text`, `.rodata`, `.data`, `.bss`, stack, self-test & benchmark reports) |
+| `0x8000_0000 .. 0x8000_7FFF` | `PF_SRAM_AHBL_AXI_C0` (Target 0) | **32 KB** AXI4 fabric LSRAM (`.entry`, 128B-aligned `.vectors`, `.text`, `.data`, `.bss`, stack & `0x8000_7E00`/`0x8000_7F00` mailboxes) |
 | `0xF000_0000 .. 0xF000_3FFF` | Internal `cv32e40x_debug_module` | RISC-V Debug Spec v0.13.2 Park Loop, Program Buffer, Data0/Data1 & Hart Control |
 
 ---
@@ -97,16 +97,16 @@ Mapped at `CoreAPB3` Slot 7 (`0x7700_0000`), driving `cv32e40x_pf_top:irq_i[31:0
 
 Measured from a clean post-layout build of **`CPU_SYS_SPLASH_OPTIMIZED`** on **`MPF300T-1FCG484E`** (`1.05V`, `-1` speed grade, `EXT` `0..100 °C`, `108.0 MHz` fabric clock, `50.0 MHz` reference clock, `30.0 MHz` JTAG `TCK`) using **Libero SoC `2025.1`** (`SYNTHESIZE`, `PLACEROUTE`, `VERIFYTIMING`, and `VERIFYPOWER` per-instance analysis).
 
-### 6.1 Summary Split: CPU vs. Rest of Reference Design
+### 6.1 Summary Split: CPU Core vs. Wrapper vs. Rest of Reference Design
 
-| Partition | 4LUT *(`% of MPF300T`)* | DFF *(`% of MPF300T`)* | LSRAM (`20K`) | Math (`18×18`) | PLL / Globals | Dynamic Power (`@ 108 MHz`) | Share of Dynamic |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. CPU Core (`cv32e40x_core`)** | **`7,760` (`2.59%`)** | **`2,695` (`0.90%`)** | **`0`** | **`4` (`0.43%`)** | `0` | **`37.64 mW`** *(`0.35 mW/MHz`)* | **`43.5%`** |
-| *— Core without debug trigger (`DBG_NUM_TRIGGERS=0`)* | *`6,473` (`2.16%`)* | *`2,618` (`0.87%`)* | *`0`* | *`4` (`0.43%`)* | *`0`* | *`34.61 mW` (`0.32 mW/MHz`)* | *`40.0%`* |
-| **2. CPU Wrapper (`cv32e40x_pf_top` extras: DM + CLINT + AXI4)** | **`3,033` (`1.01%`)** | **`930` (`0.31%`)** | **`0`** | **`0`** | `1` Global | **`14.03 mW`** *(`0.13 mW/MHz`)* | **`16.2%`** |
-| *Subtotal: Drop-in `cv32e40x_pf_top` HDL+ Core (`1 + 2`)* | *`10,793` (`3.60%`)* | *`3,625` (`1.21%`)* | *`0`* | *`4` (`0.43%`)* | *`1` Global* | *`51.67 mW` (`0.48 mW/MHz`)* | *`59.7%`* |
-| **3. Rest of Reference Design** *(Bus, 33 KB LSRAM, APB, IRQ, PLL)* | **`3,567` (`1.19%`)** | **`2,637` (`0.88%`)** | **`17` (`1.79%`)** | **`0`** | `1` PLL, `6` Globals | **`34.94 mW`** *(`0.32 mW/MHz`)* | **`40.3%`** |
-| **Full Reference Design (`1 + 2 + 3`)** | **`14,360` (`4.79%`)** | **`6,262` (`2.09%`)** | **`17` (`1.79%`)** | **`4` (`0.43%`)** | **`1` PLL, `7` Globals** | **`86.61 mW`** *(`0.80 mW/MHz`)* | **`100.0%`** |
+| Partition | 4LUT *(`% of MPF300T`)* | DFF *(`% of MPF300T`)* | uSRAM (`64×12`) | LSRAM (`20K`) | Math (`18×18`) | PLL / Globals | Dynamic Power (`@ 108 MHz`) | Share of Dynamic |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. CPU Core (`cv32e40x_core`)** | **`7,760` (`2.59%`)** | **`2,695` (`0.90%`)** | **`0`** | **`0`** | **`4` (`0.43%`)** | `0` | **`37.64 mW`** *(`0.35 mW/MHz`)* | **`43.5%`** |
+| *— Core without debug trigger (`DBG_NUM_TRIGGERS=0`)* | *`6,473` (`2.16%`)* | *`2,618` (`0.87%`)* | *`0`* | *`0`* | *`4` (`0.43%`)* | *`0`* | *`34.61 mW` (`0.32 mW/MHz`)* | *`40.0%`* |
+| **2. CPU Wrapper (`cv32e40x_pf_top` extras: DM + CLINT + AXI4)** | **`3,033` (`1.01%`)** | **`930` (`0.31%`)** | **`0`** | **`0`** | **`0`** | `1` Global | **`14.03 mW`** *(`0.13 mW/MHz`)* | **`16.2%`** |
+| *Subtotal: Drop-in `cv32e40x_pf_top` HDL+ Core (`1 + 2`)* | *`10,793` (`3.60%`)* | *`3,625` (`1.21%`)* | *`0`* | *`0`* | *`4` (`0.43%`)* | *`1` Global* | *`51.67 mW` (`0.48 mW/MHz`)* | *`59.7%`* |
+| **3. Rest of Reference Design** *(Bus, 33 KB LSRAM, APB, IRQ, PLL)* | **`3,567` (`1.19%`)** | **`2,637` (`0.88%`)** | **`0`** | **`17` (`1.79%`)** | **`0`** | `1` PLL, `6` Globals | **`34.94 mW`** *(`0.32 mW/MHz`)* | **`40.3%`** |
+| **Full Reference Design (`1 + 2 + 3`)** | **`14,360` (`4.79%`)** | **`6,262` (`2.09%`)** | **`0`** | **`17` (`1.79%`)** | **`4` (`0.43%`)** | **`1` PLL, `7` Globals** | **`86.61 mW`** *(`0.80 mW/MHz`)* | **`100.0%`** |
 
 ### 6.2 Detailed Module-by-Module Breakdown
 

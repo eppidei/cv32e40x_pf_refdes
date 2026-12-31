@@ -63,9 +63,14 @@ uintptr_t Exception_Handler(uintptr_t mcause, uintptr_t mepc, uintptr_t mtval)
         return mepc + (uintptr_t)insn_len;
     }
 
-    /* Unexpected synchronous exception: record failure and halt for debugger */
+    /* Unexpected synchronous exception: record failure and halt for debugger.
+     * Guard mcause == 3 (EBREAK when dcsr.ebreakm == 0) against recursive trap loops.
+     */
     g_selftest_report.first_failure_code = 0xEE00UL | ((uint32_t)mcause & 0xFFUL);
     g_selftest_report.magic_status = SELFTEST_MAGIC_FAIL_BASE | 0xFFUL;
+    if (mcause == 3UL) {
+        while (1) {}
+    }
     __asm__ volatile ("ebreak");
     while (1) {}
     return mepc;

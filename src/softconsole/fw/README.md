@@ -1,25 +1,13 @@
-# CV32E40X HAL & Platform Integration (`fw/`)
+# `cv32e40x_hal` — Bare-Metal HAL & Platform Compatibility Layer
 
-This folder provides a drop-in core HAL (`cv32e40x_hal`) for the OpenHW **CV32E40X** subsystem on PolarFire / PolarFire SoC that works **directly with untouched `ext_repos/platform/hal` and `ext_repos/platform/drivers/fpga_ip/*`**.
+Portable bare-metal Hardware Abstraction Layer for the **OpenHW Group CV32E40X** processor subsystem (`cv32e40x_pf_top`) on PolarFire and PolarFire SoC FPGAs.
 
-## Directory Layout
+## Contents
 
-- `boards/cv32e40x_pf/fpga_design_config/fpga_design_config.h`: System clock (`SYS_CLK_FREQ`), internal CLINT base (`0x0200_0000`), and peripheral base addresses.
-- `cv32e40x_hal/`:
-  - `cv32e40x_entry.S`: Reset startup (`_start` at `0x8000_0000`), **128-byte aligned 32-slot vectored trap table** (`__vector_table` at `0x8000_0080`, `.option norvc`), trap context save/restore, and `.sdata`/`.data`/`.bss` C runtime startup.
-  - `cv32e40x_hal.h` / `cv32e40x_hal.c`: Native `CV32E40X_*` APIs **plus** full `MRV_*` / `MRV32_*` Mi-V compatibility aliases (`MRV_systick_config`, `MRV_read_mtime`, `MRV_raise_soft_irq`, `MRV_enable_local_irq`, etc.).
-  - `cv32e40x_stubs.c`: Weak ISR hooks for `Exception_Handler`, `Software_IRQHandler`, `SysTick_Handler`, `External_IRQHandler`, `NMI_IRQHandler`, and all 16 fast fabric interrupts `Fast_IRQ0_IRQHandler` .. `Fast_IRQ15_IRQHandler` (`irq_i[16..31]`, with `Fast_IRQ8..15` forwarding to `MSYS_EI0..7` by default for Mi-V examples).
-  - `cv32e40x_syscall.c`: Newlib syscalls + optional `printf`/`scanf` over `CoreUARTapb` (`-DMSCC_STDIO_THRU_CORE_UART_APB`).
-  - `cv32e40x-ram.ld` & `cv32e40x-execute-in-place.ld`: Linker scripts enforcing 128-byte vector table alignment.
-- `miv_rv32_hal/miv_rv32_hal.h`: Forwarding header so `ext_repos/platform/hal/hal_irq.c` and Mi-V bare-metal examples compile with **zero edits** to `ext_repos/platform`.
-
-## Required Include Order (SoftConsole / RISC-V GCC)
-
-Place `src/softconsole/fw` **before** `ext_repos/platform` in your compiler include path list (`-I`):
-
-1. `-I<repo_root>/src/softconsole/fw/boards/cv32e40x_pf`
-2. `-I<repo_root>/src/softconsole/fw`
-3. `-I<repo_root>/ext_repos/platform`
-4. `-I<repo_root>/ext_repos/platform/hal`
-
-See `examples/hal_timer_irq_demo/build_demo.ps1` for a complete working build command.
+- `boards/cv32e40x_pf/fpga_design_config/fpga_design_config.h` — Default `SYS_CLK_FREQ` (`108 MHz`), internal CLINT base (`0x0200_0000`), and APB peripheral slot addresses.
+- `cv32e40x_hal/`
+  - `cv32e40x-ram.ld` & `cv32e40x-execute-in-place.ld` — Linker scripts targeting the `32 KB` AXI4 LSRAM (`0x8000_0000..0x8000_7FFF`) with **128-byte aligned `.vectors`** (`ALIGN(0x80)`) and reserved `0x8000_7E00` / `0x8000_7F00` mailboxes.
+  - `cv32e40x_entry.S` — Reset startup (`_start`), 32-slot `.option norvc` vectored trap table (`__vector_table`), trap context save/restore, and C runtime initialization.
+  - `cv32e40x_regs.h`, `cv32e40x_hal.h`, `cv32e40x_hal.c` — CV32E40X CSR helpers, 64-bit CLINT timer/MSIP drivers, `Zihpm` performance counter helpers (`CV32E40X_HPM_*`), 16-line fast interrupt helpers (`irq_i[31:16]`), and `MRV_*` compatibility aliases.
+  - `cv32e40x_stubs.c`, `cv32e40x_init.c`, `cv32e40x_syscall.c`, `cv32e40x_assert.h` — Weak interrupt handlers (`Fast_IRQ0..15_IRQHandler`, `External_IRQHandler`, `SysTick_Handler`, `Software_IRQHandler`) and `newlib-nano` syscalls.
+- `miv_rv32_hal/miv_rv32_hal.h` — Drop-in forwarding header enabling unmodified `ext_repos/platform` drivers to compile directly against `cv32e40x_hal`.

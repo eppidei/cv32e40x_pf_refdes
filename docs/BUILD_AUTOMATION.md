@@ -42,7 +42,7 @@
 | `ONLY_SC` | Skips all Libero FPGA project/build/prog stages and runs headless SoftConsole compilation only. |
 | `SKIP_SC` | Runs the Libero FPGA flow without running headless SoftConsole compilation. |
 | `SKIP_EXT_REPOS` | Skips `ext_repos` git check/sync (useful for offline runs once `ext_repos/` is populated). |
-| `UPDATE_EXT_REPOS` | Syncs `ext_repos/` subtrees/submodules to the `commit` / `ref` configured in `BuildCfg`. |
+| `UPDATE_EXT_REPOS` | Syncs `ext_repos/` submodules to the `commit` / `ref` configured in `BuildCfg`. |
 
 ---
 
@@ -65,7 +65,7 @@ Because `only_active_top` is set to `0` across `src/BuildCfg*.tcl`, **every proj
 External third-party dependencies are managed as **Git submodules** (`mode "submodule"`) pinned to exact hardware-verified 40-character commit SHAs in `src/BuildCfg*.tcl`:
 
 - **OpenHW CV32E40X (`ext_repos/cv32e40x`):** `https://github.com/openhwfoundation/cv32e40x.git` @ `d952cd63bc1b4eb58cd893c28ef8283c781e345e`
-- **Mi-V Platform (`ext_repos/platform`):** `https://github.com/Mi-V-Soft-RISC-V/platform.git` @ `4f72a3df85bd8456cab07cbcb6e6eed63f4950e9`
+- **Platform HAL/Drivers (`ext_repos/platform`):** `https://github.com/Mi-V-Soft-RISC-V/platform.git` @ `4f72a3df85bd8456cab07cbcb6e6eed63f4950e9`
 
 ### Automatic Clone & Version Updating
 - **Fresh Clone:** Even if you clone without `--recurse-submodules`, running `.\build.bat` automatically initializes and checks out both submodules at their exact verified commits.
