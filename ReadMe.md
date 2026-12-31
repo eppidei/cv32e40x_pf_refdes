@@ -1,6 +1,6 @@
 # CV32E40X PolarFire & PolarFire SoC Reference Design
 
-Turnkey FPGA and bare-metal firmware reference design for the **OpenHW Group CV32E40X** RISC-V processor (`RV32IMC` + `Zicsr` + `Zifencei` + `Zihpm`) across **PolarFire** and **PolarFire SoC** evaluation kits, automated end-to-end with **Libero SoC 2025.1** and **SoftConsole v2022.2**.
+Turnkey FPGA and bare-metal firmware reference design for the [OpenHW Foundation](https://github.com/openhwfoundation) **CV32E40X** RISC-V processor (`RV32IMC` + `Zicsr` + `Zifencei` + `Zihpm`) across **PolarFire** and **PolarFire SoC** evaluation kits, automated end-to-end with **Libero SoC 2025.1** and **SoftConsole v2022.2**.
 
 ---
 
@@ -14,8 +14,10 @@ Run from **PowerShell** or **Command Prompt** in the repository root (no GUI req
 
 # Build another board or M-extension flavour
 .\build.bat cfg:BuildCfg_mpf300_video
+.\build.bat cfg:BuildCfg_mpfs250_video
+.\build.bat cfg:BuildCfg_mpf300_splash_orig
 
-# Create Libero project (with all 6 CPU_SYS* SmartDesigns loaded) + build firmware, skipping Synth/P&R
+# Create Libero project (with board *_OPTIMIZED & *_ORIG CPU_SYS* SmartDesigns loaded) + build firmware, skipping Synth/P&R
 .\build.bat SKIP_BUILD SKIP_PROG
 
 # Compile SoftConsole firmware headlessly only (.elf and .hex)
@@ -26,7 +28,7 @@ Run from **PowerShell** or **Command Prompt** in the repository root (no GUI req
 
 ## Supported Boards & Configurations
 
-Every build loads **all 6 `CPU_SYS*` SmartDesigns** into the generated Libero project (`build/*.prjx`) and selects the target root automatically—so you can inspect, compare, or manually edit any implementation in Libero GUI without rebuilding from scratch.
+Every build loads only the **`*_OPTIMIZED`** (`108 MHz`, Fast `4x MACC_PA` M-extension) and **`*_ORIG`** (`78 MHz`, behavioral M-extension) SmartDesign pair for the selected board into `build/*.prjx` (`project.recursive_tops`) and sets the active target root automatically.
 
 | Board | Device (`1.05V`) | Ref Clock | M-Extension Flavour | Active Root | CLI Command |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -83,7 +85,7 @@ See **[CPU Self-Test, Fabric IRQ Suite & Benchmark](docs/SELFTEST_AND_BENCHMARK.
 - **[Hardware Architecture & Memory Map](docs/ARCHITECTURE.md)** — `CPU_SYS*` topology, `4x MACC_PA` Fast (`108 MHz`) vs. Behavioral (`78 MHz`) M-extension, clock/reset/JTAG CDC design, AXI4 & APB3 memory map, 16-Fast-IRQ / Timer / `RAM1K20` LSRAM peripheral, and detailed resource/power breakdown.
 - **[Firmware, HAL & SoftConsole Guide](docs/FIRMWARE_AND_HAL.md)** — `cv32e40x_hal` reference, 128-byte aligned vectored trap table, zero-modification compatibility with `ext_repos/platform` (`miv_rv32_hal`), and OpenOCD/GDB hardware debugging.
 - **[CPU Self-Test, Fabric IRQ Suite & Benchmark](docs/SELFTEST_AND_BENCHMARK.md)** — 12-suite ISA/CSR/hazard/IRQ self-test (`g_selftest_report`), AXI4-to-APB3 & 16-IRQ/LSRAM verification (`g_fabric_test_report`), 6-kernel benchmark (`g_benchmark_report`), Splash Kit live silicon results, and 3-core PolarFire comparison.
-- **[Build Automation & Git Workflow](docs/BUILD_AUTOMATION.md)** — `BuildCfg` customization, CLI flags, manually switching or editing loaded `CPU_SYS*` SmartDesigns in Libero GUI, and pinned Git submodule / `scripts/` subtree management.
+- **[Build Automation & Git Workflow](docs/BUILD_AUTOMATION.md)** — `BuildCfg` customization, CLI flags, switching between a board's `*_OPTIMIZED` and `*_ORIG` SmartDesigns in Libero GUI, and pinned Git submodule / `scripts/` subtree management.
 
 ---
 
@@ -97,7 +99,7 @@ cv32e40x_pf_refdes/
 ├── ext_repos/                 # Pinned upstream Git submodules (cv32e40x & platform)
 ├── src/
 │   ├── BuildCfg*.tcl          # Default Splash Kit config + per-board/flavour BuildCfg files
-│   ├── CPU_SYS*_recursive.tcl # Hierarchical SmartDesign builders (all 6 loaded into project)
+│   ├── CPU_SYS*_recursive.tcl # Hierarchical SmartDesign builders (board *_OPTIMIZED & *_ORIG loaded per target)
 │   ├── components/            # SmartDesign, DirectCore/SgCore, and HDL+ core Tcl scripts
 │   ├── hdl/                   # PolarFire CPU subsystem, MACC_PA M-ext, AXI4->APB3 & IRQ/LSRAM RTL
 │   ├── constraints/           # Board I/O PDCs & shared 30 MHz JTAG CDC SDC

@@ -25,7 +25,7 @@ project {
     name            "cv32e40x_mpfs250_video"
     top_level       "CPU_SYS_OPTIMIZED"
     only_active_top 0
-    recursive_tops  {}
+    recursive_tops  {"CPU_SYS_OPTIMIZED" "CPU_SYS_ORIG"}
     vault_location  ""
     version_tested  "2025.1"
 }

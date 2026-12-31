@@ -19,7 +19,7 @@
 .\build.bat cfg:BuildCfg_mpfs250_video
 .\build.bat cfg:BuildCfg_mpfs250_video_orig
 
-# Create Libero project (with all 6 CPU_SYS* SmartDesigns loaded) + build SoftConsole only
+# Create Libero project (with board *_OPTIMIZED & *_ORIG CPU_SYS* SmartDesigns loaded) + build SoftConsole only
 .\build.bat SKIP_BUILD SKIP_PROG
 
 # Headless SoftConsole firmware rebuild only
@@ -46,17 +46,19 @@
 
 ---
 
-## 3. Inspecting & Manually Editing All 6 `CPU_SYS*` SmartDesigns in Libero GUI
+## 3. Inspecting & Switching `CPU_SYS*` SmartDesigns in Libero GUI
 
-Because `only_active_top` is set to `0` across `src/BuildCfg*.tcl`, **every project generation loads all six `CPU_SYS*` SmartDesigns** (`CPU_SYS_SPLASH_OPTIMIZED`, `CPU_SYS_SPLASH_ORIG`, `CPU_SYS_VIDEO_OPTIMIZED`, `CPU_SYS_VIDEO_ORIG`, `CPU_SYS_OPTIMIZED`, and `CPU_SYS_ORIG`) into `build/<project_name>.prjx` while deduplicating shared RTL and IP cores:
+Because Libero SoC locks the target FPGA die/package per `.prjx` project, `project.recursive_tops` in each `src/BuildCfg*.tcl` loads **only the two `*_OPTIMIZED` and `*_ORIG` SmartDesign variants belonging to the selected board** while deduplicating shared RTL and IP cores:
+- **MPF300 Splash Kit** (`BuildCfg.tcl`, `BuildCfg_mpf300_splash*.tcl`): `CPU_SYS_SPLASH_OPTIMIZED` (`108 MHz`) & `CPU_SYS_SPLASH_ORIG` (`78 MHz`)
+- **MPF300 Video Kit** (`BuildCfg_mpf300_video*.tcl`): `CPU_SYS_VIDEO_OPTIMIZED` (`108 MHz`) & `CPU_SYS_VIDEO_ORIG` (`78 MHz`)
+- **MPFS250 SoC Video Kit** (`BuildCfg_mpfs250_video*.tcl`): `CPU_SYS_OPTIMIZED` (`108 MHz`) & `CPU_SYS_ORIG` (`78 MHz`)
 
 1. Open `build/<project_name>.prjx` in **Libero SoC 2025.1**.
-2. In the **Design Hierarchy** tab, double-click any `CPU_SYS*` SmartDesign to inspect or compare its clocking (`PF_CCC_*`), reset/Init Monitor wiring, or CPU parameters, and edit canvases in-place without starting from scratch.
-3. To manually switch to another SmartDesign inside the same open GUI project:
-   - Right-click the desired `CPU_SYS*` module -> **Set As Root**.
-   - Run **Manage Constraints -> Derive Constraints** (for its `*_derived_constraints.sdc`) and ensure the matching board `.pdc` from `src/constraints/` is associated with Place and Route.
-   - For `*_ORIG` behavioral M-extension tops, add `set_option -hdl_define -set CV32E40X_ORIG_MULDIV` under **Synthesize -> Configure Options -> Additional options for Synplify Pro** (clear it for Fast `4x MACC_PA` tops).
-4. Because HDL sources and constraints are **linked** (`create_links` and `constraints.mode "link"`), any edits to `src/hdl/*` or `src/constraints/*` inside Libero are immediately reflected in `git diff`. If you modify a SmartDesign canvas or IP core, right-click that SmartDesign -> **Export Component Description (Tcl)...** (recursive) to a temporary folder and merge the updated `components/*.tcl` into `src/components/`.
+2. In **Design Hierarchy**, double-click either `CPU_SYS*_OPTIMIZED` or `CPU_SYS*_ORIG` to inspect or compare its `PF_CCC_*` PLL clocking, reset/Init Monitor wiring, CPU parameters, or AXI4/APB3 peripherals, and edit canvases in-place.
+3. To switch between `*_OPTIMIZED` (`108 MHz` Fast `4x MACC_PA`) and `*_ORIG` (`78 MHz` behavioral M-extension) inside the open GUI project:
+   - Right-click the desired `CPU_SYS*` SmartDesign -> **Set As Root**, then run **Manage Constraints -> Derive Constraints**.
+   - For `*_ORIG` behavioral M-extension tops, add `set_option -hdl_define -set CV32E40X_ORIG_MULDIV` under **Synthesize -> Configure Options -> Additional options for Synplify Pro** (clear it for `*_OPTIMIZED` tops).
+4. To target a different evaluation board (different FPGA die/package), run `.\build.bat cfg:BuildCfg_<board>` from the CLI. Because HDL sources and constraints are **linked** (`create_links` and `constraints.mode "link"`), any edits to `src/hdl/*` or `src/constraints/*` are immediately reflected in `git diff`; if you modify a SmartDesign canvas or IP core, export its Tcl description into `src/components/`.
 
 ---
 

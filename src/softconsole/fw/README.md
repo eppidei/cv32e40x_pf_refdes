@@ -1,6 +1,6 @@
 # `cv32e40x_hal` — Bare-Metal HAL & Platform Compatibility Layer
 
-Portable bare-metal Hardware Abstraction Layer for the **OpenHW Group CV32E40X** processor subsystem (`cv32e40x_pf_top`) on PolarFire and PolarFire SoC FPGAs.
+Portable bare-metal Hardware Abstraction Layer for the [OpenHW Foundation](https://github.com/openhwfoundation) **CV32E40X** processor subsystem (`cv32e40x_pf_top`) on PolarFire and PolarFire SoC FPGAs.
 
 ## Contents
 
