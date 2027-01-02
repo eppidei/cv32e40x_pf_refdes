@@ -13,7 +13,8 @@
 // which holds for the default 32'hF000_0000.
 
 module cv32e40x_debug_module #(
-  parameter logic [31:0] DM_REGION_START = 32'hF000_0000
+  parameter logic [31:0] DM_REGION_START = 32'hF000_0000,
+  parameter logic [31:0] DM_REGION_END   = 32'hF000_3FFF
 ) (
   input  logic        clk_i,
   input  logic        rst_ni,
@@ -50,7 +51,18 @@ module cv32e40x_debug_module #(
   input  logic [ 3:0] dm_data_be_i,
   input  logic [31:0] dm_data_wdata_i,
   output logic        dm_data_rvalid_o,
-  output logic [31:0] dm_data_rdata_o
+  output logic [31:0] dm_data_rdata_o,
+
+  // System Bus Access (SBA) OBI Master (zero-halt memory/MMIO read/write)
+  output logic        sba_req_o,
+  input  logic        sba_gnt_i,
+  output logic [31:0] sba_addr_o,
+  output logic        sba_we_o,
+  output logic [ 3:0] sba_be_o,
+  output logic [31:0] sba_wdata_o,
+  input  logic        sba_rvalid_i,
+  input  logic [31:0] sba_rdata_i,
+  input  logic        sba_err_i
 );
 
   // Entry addresses within DM_REGION_START
@@ -79,6 +91,9 @@ module cv32e40x_debug_module #(
   localparam logic [6:0] DMI_ABSTRACTAUTO = 7'h18;
   localparam logic [6:0] DMI_PROGBUF0     = 7'h20;
   localparam logic [6:0] DMI_PROGBUF7     = 7'h27;
+  localparam logic [6:0] DMI_SBCS         = 7'h38;
+  localparam logic [6:0] DMI_SBADDRESS0   = 7'h39;
+  localparam logic [6:0] DMI_SBDATA0      = 7'h3C;
   localparam logic [6:0] DMI_HALTSUM0     = 7'h40;
 
   // RV32I / Zicsr instruction encoder helper functions
@@ -147,6 +162,88 @@ module cv32e40x_debug_module #(
   logic        cmd_transfer_q;
   logic        cmd_write_q;
   logic [15:0] cmd_regno_q;
+
+  // System Bus Access (SBA) state (RISC-V Debug Spec v0.13.2 Section 3.12)
+  logic        sbbusyerror_q;
+  logic        sbreadonaddr_q;
+  logic [ 2:0] sbaccess_q;
+  logic        sbautoincrement_q;
+  logic        sbreadondata_q;
+  logic [ 2:0] sberror_q;
+  logic [31:0] sbaddress0_q;
+  logic [31:0] sbdata0_q;
+
+  logic        sba_req_q;
+  logic        sba_wait_resp_q;
+  logic [31:0] sba_addr_q;
+  logic        sba_we_q;
+  logic [ 3:0] sba_be_q;
+  logic [31:0] sba_wdata_q;
+  logic [ 2:0] sba_size_q;
+  logic        sba_autoinc_q;
+  logic        sba_busy;
+
+  assign sba_busy    = sba_req_q || sba_wait_resp_q;
+  assign sba_req_o   = sba_req_q;
+  assign sba_addr_o  = sba_addr_q;
+  assign sba_we_o    = sba_we_q;
+  assign sba_be_o    = sba_be_q;
+  assign sba_wdata_o = sba_wdata_q;
+
+  function automatic logic [2:0] sba_check_err(input logic [2:0] acc, input logic [31:0] addr);
+    if (acc > 3'd2) begin
+      sba_check_err = 3'd4; // Unsupported size
+    end else if (((acc == 3'd1) && addr[0]) || ((acc == 3'd2) && (addr[1:0] != 2'b00))) begin
+      sba_check_err = 3'd3; // Alignment error
+    end else if ((addr >= DM_REGION_START) && (addr <= DM_REGION_END)) begin
+      sba_check_err = 3'd2; // Private DM execution region
+    end else begin
+      sba_check_err = 3'd0;
+    end
+  endfunction
+
+  function automatic logic [3:0] sba_calc_be(input logic [2:0] acc, input logic [1:0] byte_off);
+    unique case (acc)
+      3'd0:    sba_calc_be = (4'b0001 << byte_off);
+      3'd1:    sba_calc_be = byte_off[1] ? 4'b1100 : 4'b0011;
+      default: sba_calc_be = 4'b1111;
+    endcase
+  endfunction
+
+  function automatic logic [31:0] sba_calc_wdata(input logic [2:0] acc, input logic [31:0] raw);
+    unique case (acc)
+      3'd0:    sba_calc_wdata = {4{raw[7:0]}};
+      3'd1:    sba_calc_wdata = {2{raw[15:0]}};
+      default: sba_calc_wdata = raw;
+    endcase
+  endfunction
+
+  function automatic logic [31:0] sba_extract_rdata(
+    input logic [ 2:0] acc,
+    input logic [ 1:0] byte_off,
+    input logic [31:0] bus_rdata
+  );
+    unique case (acc)
+      3'd0: begin
+        unique case (byte_off)
+          2'd0:    sba_extract_rdata = {24'h0, bus_rdata[ 7: 0]};
+          2'd1:    sba_extract_rdata = {24'h0, bus_rdata[15: 8]};
+          2'd2:    sba_extract_rdata = {24'h0, bus_rdata[23:16]};
+          default: sba_extract_rdata = {24'h0, bus_rdata[31:24]};
+        endcase
+      end
+      3'd1:    sba_extract_rdata = byte_off[1] ? {16'h0, bus_rdata[31:16]} : {16'h0, bus_rdata[15:0]};
+      default: sba_extract_rdata = bus_rdata;
+    endcase
+  endfunction
+
+  function automatic logic [31:0] sba_step_bytes(input logic [2:0] acc);
+    unique case (acc)
+      3'd0:    sba_step_bytes = 32'd1;
+      3'd1:    sba_step_bytes = 32'd2;
+      default: sba_step_bytes = 32'd4;
+    endcase
+  endfunction
 
   assign debug_req_o = dmactive_q && haltreq_q;
   assign ndmreset_o  = dmactive_q && ndmreset_q;
@@ -334,6 +431,21 @@ module cv32e40x_debug_module #(
     4'd2           // [3:0] datacount = 2
   };
 
+  logic [31:0] sbcs_val;
+  assign sbcs_val = {
+    3'd1,              // [31:29] sbversion = 1 (v0.13.2)
+    6'd0,              // [28:23] reserved
+    sbbusyerror_q,     // [22]    sbbusyerror (R/W1C)
+    sba_busy,          // [21]    sbbusy (RO)
+    sbreadonaddr_q,    // [20]    sbreadonaddr (R/W)
+    sbaccess_q,        // [19:17] sbaccess (R/W)
+    sbautoincrement_q, // [16]    sbautoincrement (R/W)
+    sbreadondata_q,    // [15]    sbreadondata (R/W)
+    sberror_q,         // [14:12] sberror (R/W1C)
+    7'd32,             // [11:5]  sbasize = 32
+    5'b00111           // [4:0]   sbaccess128=0, 64=0, 32=1, 16=1, 8=1
+  };
+
   always_comb begin
     dmi_resp_stat_o = 2'b00;
     unique case (dmi_req_addr_i)
@@ -345,6 +457,9 @@ module cv32e40x_debug_module #(
       DMI_ABSTRACTCS:   dmi_resp_data_o = abstractcs_val;
       DMI_COMMAND:      dmi_resp_data_o = 32'h0;
       DMI_ABSTRACTAUTO: dmi_resp_data_o = {8'h00, autoexecprogbuf_q, 14'd0, autoexecdata_q};
+      DMI_SBCS:         dmi_resp_data_o = sbcs_val;
+      DMI_SBADDRESS0:   dmi_resp_data_o = sbaddress0_q;
+      DMI_SBDATA0:      dmi_resp_data_o = sbdata0_q;
       DMI_HALTSUM0:     dmi_resp_data_o = {31'd0, debug_halted_i};
       default: begin
         if (dmi_req_addr_i >= DMI_PROGBUF0 && dmi_req_addr_i <= DMI_PROGBUF7) begin
@@ -413,6 +528,22 @@ module cv32e40x_debug_module #(
       cmd_transfer_q      <= 1'b0;
       cmd_write_q         <= 1'b0;
       cmd_regno_q         <= 16'h1000;
+      sbbusyerror_q       <= 1'b0;
+      sbreadonaddr_q      <= 1'b0;
+      sbaccess_q          <= 3'd2;
+      sbautoincrement_q   <= 1'b0;
+      sbreadondata_q      <= 1'b0;
+      sberror_q           <= 3'd0;
+      sbaddress0_q        <= 32'h0;
+      sbdata0_q           <= 32'h0;
+      sba_req_q           <= 1'b0;
+      sba_wait_resp_q     <= 1'b0;
+      sba_addr_q          <= 32'h0;
+      sba_we_q            <= 1'b0;
+      sba_be_q            <= 4'hF;
+      sba_wdata_q         <= 32'h0;
+      sba_size_q          <= 3'd2;
+      sba_autoinc_q       <= 1'b0;
       dm_instr_rvalid_o   <= 1'b0;
       dm_instr_rdata_o    <= RV_NOP;
       dm_data_rvalid_o    <= 1'b0;
@@ -439,6 +570,31 @@ module cv32e40x_debug_module #(
       if (resuming_wait_run_q && !debug_halted_i) begin
         resuming_wait_run_q <= 1'b0;
         resumeack_q         <= 1'b1;
+      end
+
+      // System Bus Access (SBA) OBI Master Handshake & Completion
+      if (sba_req_q) begin
+        if (sba_gnt_i) begin
+          sba_req_q       <= 1'b0;
+          sba_wait_resp_q <= 1'b1;
+        end else if (ndmreset_o) begin
+          sba_req_q <= 1'b0;
+        end
+      end
+      if (sba_wait_resp_q && sba_rvalid_i) begin
+        sba_wait_resp_q <= 1'b0;
+        if (sba_err_i) begin
+          if (sberror_q == 3'd0) begin
+            sberror_q <= 3'd2;
+          end
+        end else begin
+          if (!sba_we_q) begin
+            sbdata0_q <= sba_extract_rdata(sba_size_q, sba_addr_q[1:0], sba_rdata_i);
+          end
+          if (sba_autoinc_q) begin
+            sbaddress0_q <= sbaddress0_q + sba_step_bytes(sba_size_q);
+          end
+        end
       end
 
       // Hart Data Bus writes (Doorbells, data0..1, progbuf0..7)
@@ -505,6 +661,17 @@ module cv32e40x_debug_module #(
           cmd_busy_q          <= 1'b0;
           go_cmd_q            <= 1'b0;
           cmderr_q            <= 3'd0;
+          sbbusyerror_q       <= 1'b0;
+          sbreadonaddr_q      <= 1'b0;
+          sbaccess_q          <= 3'd2;
+          sbautoincrement_q   <= 1'b0;
+          sbreadondata_q      <= 1'b0;
+          sberror_q           <= 3'd0;
+          sbaddress0_q        <= 32'h0;
+          sbdata0_q           <= 32'h0;
+          if (sba_req_q && !sba_gnt_i) begin
+            sba_req_q <= 1'b0;
+          end
         end else begin
           dmactive_q <= 1'b1;
           haltreq_q  <= dmi_req_data_i[31];
@@ -559,6 +726,57 @@ module cv32e40x_debug_module #(
               end else begin
                 autoexecdata_q    <= dmi_req_data_i[1:0];
                 autoexecprogbuf_q <= dmi_req_data_i[23:16];
+              end
+            end
+
+            DMI_SBCS: begin
+              if (dmi_req_data_i[22]) begin
+                sbbusyerror_q <= 1'b0;
+              end
+              sbreadonaddr_q    <= dmi_req_data_i[20];
+              sbaccess_q        <= dmi_req_data_i[19:17];
+              sbautoincrement_q <= dmi_req_data_i[16];
+              sbreadondata_q    <= dmi_req_data_i[15];
+              sberror_q         <= sberror_q & ~dmi_req_data_i[14:12];
+            end
+
+            DMI_SBADDRESS0: begin
+              if (sba_busy) begin
+                sbbusyerror_q <= 1'b1;
+              end else begin
+                sbaddress0_q <= dmi_req_data_i;
+                if (!sbbusyerror_q && (sberror_q == 3'd0) && sbreadonaddr_q && !ndmreset_q) begin
+                  if (sba_check_err(sbaccess_q, dmi_req_data_i) != 3'd0) begin
+                    sberror_q <= sba_check_err(sbaccess_q, dmi_req_data_i);
+                  end else begin
+                    sba_req_q     <= 1'b1;
+                    sba_we_q      <= 1'b0;
+                    sba_addr_q    <= dmi_req_data_i;
+                    sba_be_q      <= sba_calc_be(sbaccess_q, dmi_req_data_i[1:0]);
+                    sba_wdata_q   <= 32'h0;
+                    sba_size_q    <= sbaccess_q;
+                    sba_autoinc_q <= sbautoincrement_q;
+                  end
+                end
+              end
+            end
+
+            DMI_SBDATA0: begin
+              if (sba_busy) begin
+                sbbusyerror_q <= 1'b1;
+              end else if (!sbbusyerror_q && (sberror_q == 3'd0) && !ndmreset_q) begin
+                sbdata0_q <= dmi_req_data_i;
+                if (sba_check_err(sbaccess_q, sbaddress0_q) != 3'd0) begin
+                  sberror_q <= sba_check_err(sbaccess_q, sbaddress0_q);
+                end else begin
+                  sba_req_q     <= 1'b1;
+                  sba_we_q      <= 1'b1;
+                  sba_addr_q    <= sbaddress0_q;
+                  sba_be_q      <= sba_calc_be(sbaccess_q, sbaddress0_q[1:0]);
+                  sba_wdata_q   <= sba_calc_wdata(sbaccess_q, dmi_req_data_i);
+                  sba_size_q    <= sbaccess_q;
+                  sba_autoinc_q <= sbautoincrement_q;
+                end
               end
             end
 
@@ -618,6 +836,22 @@ module cv32e40x_debug_module #(
               end else begin
                 cmd_busy_q <= 1'b1;
                 go_cmd_q   <= 1'b1;
+              end
+            end
+          end else if (dmi_req_addr_i == DMI_SBDATA0) begin
+            if (sba_busy) begin
+              sbbusyerror_q <= 1'b1;
+            end else if (!sbbusyerror_q && (sberror_q == 3'd0) && sbreadondata_q && !ndmreset_q) begin
+              if (sba_check_err(sbaccess_q, sbaddress0_q) != 3'd0) begin
+                sberror_q <= sba_check_err(sbaccess_q, sbaddress0_q);
+              end else begin
+                sba_req_q     <= 1'b1;
+                sba_we_q      <= 1'b0;
+                sba_addr_q    <= sbaddress0_q;
+                sba_be_q      <= sba_calc_be(sbaccess_q, sbaddress0_q[1:0]);
+                sba_wdata_q   <= 32'h0;
+                sba_size_q    <= sbaccess_q;
+                sba_autoinc_q <= sbautoincrement_q;
               end
             end
           end else if (dmi_req_addr_i >= DMI_PROGBUF0 && dmi_req_addr_i <= DMI_PROGBUF7) begin

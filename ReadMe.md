@@ -43,21 +43,21 @@ Every build loads only the **`*_OPTIMIZED`** (`108 MHz`, Fast `4x MACC_PA` M-ext
 
 ## Resource Utilization & Power Estimation (CPU vs. Reference Design)
 
-Post-layout metrics on **`MPF300T-1FCG484E`** (`CPU_SYS_SPLASH_OPTIMIZED`, `1.05V`, `-1` speed grade, `108 MHz` fabric clock, `30 MHz` JTAG `TCK`, Libero SoC `2025.1` production data), separating the **CV32E40X CPU Core**, the **CPU Subsystem Wrapper** (built-in RISC-V Debug Module, JTAG DTM, 64-bit CLINT & OBI-to-AXI4 bridges inside `cv32e40x_pf_top`), and the **Rest of the Reference Design** (`2×2` AXI4 crossbar, `32 KB` AXI4 LSRAM, AXI4-to-APB3 bridge, `CoreAPB3`, 16-IRQ / Timer / `1 KB` LSRAM peripheral, PLL, Reset & `UJTAG`):
+Post-layout metrics on **`MPF300T-1FCG484E`** (`CPU_SYS_SPLASH_OPTIMIZED`, `1.05V`, `-1` speed grade, `108 MHz` fabric clock, `30 MHz` JTAG `TCK`, Libero SoC `2025.1` production data), separating the **CV32E40X CPU Core**, the **CPU Subsystem Wrapper** (built-in RISC-V Debug Module with zero-halt System Bus Access `SBA`, JTAG DTM, 64-bit CLINT, Data-OBI arbiter & OBI-to-AXI4 bridges inside `cv32e40x_pf_top`), and the **Rest of the Reference Design** (`2×2` AXI4 crossbar, `32 KB` AXI4 LSRAM, AXI4-to-APB3 bridge, `CoreAPB3`, 16-IRQ / Timer / `1 KB` LSRAM peripheral, PLL, Reset & `UJTAG`):
 
-| Metric (`MPF300T`, `1.05V`, `108 MHz`) | CPU Core (`cv32e40x_core`) | CPU Wrapper (`+ DM, CLINT, AXI4`) | Rest of Reference Design *(Bus, 33 KB LSRAM, APB, IRQ, PLL)* | Full Reference Design Total (`% of MPF300T`) |
+| Metric (`MPF300T`, `1.05V`, `108 MHz`) | CPU Core (`cv32e40x_core`) | CPU Wrapper (`+ DM/SBA, CLINT, AXI4`) | Rest of Reference Design *(Bus, 33 KB LSRAM, APB, IRQ, PLL)* | Full Reference Design Total (`% of MPF300T`) |
 | :--- | :---: | :---: | :---: | :---: |
-| **4LUT** *(Fabric + Interface)* | **`7,760`** (`2.59%`)\* | `3,033` (`1.01%`) | `3,567` (`1.19%`) | **`14,360 / 299,544` (`4.79%`)** |
-| **DFF** *(Fabric + Interface)* | **`2,695`** (`0.90%`) | `930` (`0.31%`) | `2,637` (`0.88%`) | **`6,262 / 299,544` (`2.09%`)** |
+| **4LUT** *(Fabric + Interface)* | **`7,880`** (`2.63%`)\* | `3,384` (`1.13%`) | `3,567` (`1.19%`) | **`14,831 / 299,544` (`4.95%`)** |
+| **DFF** *(Fabric + Interface)* | **`2,695`** (`0.90%`) | `1,085` (`0.36%`) | `2,637` (`0.88%`) | **`6,417 / 299,544` (`2.14%`)** |
 | **LSRAM (`18K/20K` blocks)** | **`0`** (`0.00%`) | `0` (`0.00%`) | `17` (`1.79%`) | **`17 / 952` (`1.79%`)** |
 | **uSRAM (`64×12` blocks)** | **`0`** (`0.00%`) | `0` (`0.00%`) | `0` (`0.00%`) | **`0 / 2,772` (`0.00%`)** |
 | **Math (`MACC_PA` `18×18` DSP)** | **`4`** (`0.43%`) | `0` (`0.00%`) | `0` (`0.00%`) | **`4 / 924` (`0.43%`)** |
 | **PLL / H-Chip Globals** | **`0`** | `1` Global | `1` PLL, `6` Globals | **`1 / 8` PLL (`12.50%`), `7 / 48` (`14.58%`)** |
-| **SmartPower Dynamic (`@ 108 MHz`)** | **`37.64 mW`** (`0.35 mW/MHz`) | `14.03 mW` (`0.13 mW/MHz`) | `34.94 mW` (`0.32 mW/MHz`) | **`86.61 mW`** (`0.80 mW/MHz`, `41.9%`) |
-| **SmartPower Static** *(Die-wide)* | — | — | — | **`120.27 mW`** (`58.1%`) |
-| **SmartPower Total On-Chip** | — | — | — | **`206.88 mW`** (`100.0%`) |
+| **SmartPower Dynamic (`@ 108 MHz`)** | **`39.02 mW`** (`0.36 mW/MHz`) | `15.44 mW` (`0.14 mW/MHz`) | `33.55 mW` (`0.31 mW/MHz`) | **`88.01 mW`** (`0.81 mW/MHz`, `42.3%`) |
+| **SmartPower Static** *(Die-wide)* | — | — | — | **`120.27 mW`** (`57.7%`) |
+| **SmartPower Total On-Chip** | — | — | — | **`208.28 mW`** (`100.0%`) |
 
-> \* `cv32e40x_core` includes the optional hardware breakpoint trigger unit (`DBG_NUM_TRIGGERS = 1`: `1,287` 4LUTs, `77` DFFs, `3.03 mW`); without hardware triggers the core alone uses **`6,473` 4LUTs (`2.16%`)** and **`2,618` DFFs (`0.87%`)**. Post-layout multi-corner timing at `108.0 MHz` closes with **`+1.630 ns` setup slack** ($F_{\max} \approx 133.4\text{ MHz}$) and **`+0.066 ns` hold slack** (`0` violations).
+> \* `cv32e40x_core` includes the optional hardware breakpoint trigger unit (`DBG_NUM_TRIGGERS = 1`: `1,287` 4LUTs, `77` DFFs, `3.01 mW`); without hardware triggers the core alone uses **`6,593` 4LUTs (`2.20%`)** and **`2,618` DFFs (`0.87%`)**. Post-layout multi-corner timing at `108.0 MHz` closes with **`+1.299 ns` setup slack** ($F_{\max} \approx 127.8\text{ MHz}$) and **`+0.053 ns` hold slack** (`0` violations).
 
 See **[Hardware Architecture & Memory Map](docs/ARCHITECTURE.md#6-post-layout-resource-utilization-timing--power-estimation)** for the module-by-module resource, timing, and SmartPower rail breakdown.
 
@@ -70,9 +70,10 @@ Measured on the same **`MPF300T-1FCG484E` Splash Kit** over the same 32-bit AXI4
 | Metric (`MPF300T`, `1.05V`, `-1`) | `cv32e40x` *(4-Stage In-Order)* | `cv32a60x` *(6-Stage Single-Issue)* | `cv32a65x` *(6-Stage Dual-Issue Superscalar)* |
 | :--- | :---: | :---: | :---: |
 | **ISA & PMP** | **`RV32IMC` (`0` PMP)** | `RV32IMCB` + `Zcb` + `CV-X-IF` (`0` PMP) | `RV32IMCB` + `Zcb` + `CV-X-IF` + `8`-Entry PMP |
-| **Clock / Post-Layout $F_{\max}$** | **`108 MHz` / `133.4 MHz`** | `90 MHz` / `104.9 MHz` | `72 MHz` / `80.35 MHz` |
-| **CPU Core (`4LUT / DFF / uSRAM / Math`)** | **`7,760` / `2,695` / `0` / `4`** | `14,011` / `4,017` / `12` / `4` | `28,083` / `6,290` / `33` / `4` |
-| **CPU Core Dynamic Power** | **`37.64 mW` (`0.35 mW/MHz`)** | `51.09 mW` (`0.57 mW/MHz`) | `80.43 mW` (`1.12 mW/MHz`) |
+| **Clock / Post-Layout $F_{\max}$** | **`108 MHz` / `127.8 MHz`** | `90 MHz` / `103.5 MHz` | `72 MHz` / `79.2 MHz` |
+| **CPU Core (`4LUT / DFF / uSRAM / Math`)** | **`7,880` / `2,695` / `0` / `4`** | `14,051` / `4,017` / `12` / `4` | `28,020` / `6,290` / `33` / `4` |
+| **CPU Core Dynamic Power** | **`39.02 mW` (`0.36 mW/MHz`)** | `50.36 mW` (`0.56 mW/MHz`) | `81.08 mW` (`1.13 mW/MHz`) |
+| **Zero-Halt Debug `SBA`** | **`32/16/8b` (`< 0.01%` CPU impact)** | `32/16/8b` (`< 0.01%` CPU impact) | `32/16/8b` (`< 0.01%` CPU impact) |
 | **Benchmark `arch_score_per_mhz` *(Rel / Dbg)*** | **`78`** | `77 / 82` | `110 / 112` (`+43%` per MHz) |
 | **Benchmark `family_perf_score` *(Wall-Clock)*** | **`842` (`@ 108 MHz`)** | `693 / 738` (`@ 90 MHz`) | `792 / 806` (`@ 72 MHz`) |
 

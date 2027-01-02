@@ -229,6 +229,19 @@ module cv32e40x_pf_subsys #(
   logic        dm_data_req, dm_data_gnt, dm_data_rvalid;
   logic [31:0] dm_data_rdata;
 
+  logic        sba_req, sba_gnt, sba_we, sba_rvalid, sba_err;
+  logic [31:0] sba_addr, sba_wdata, sba_rdata;
+  logic [ 3:0] sba_be;
+
+  logic [31:0] arb_data_addr;
+  logic        arb_data_we;
+  logic [ 3:0] arb_data_be;
+  logic [31:0] arb_data_wdata;
+  logic [ 1:0] arb_data_memtype;
+  logic [ 2:0] arb_data_prot;
+  logic [ 5:0] arb_data_atop;
+  logic        arb_data_dbg;
+
   generate
     if (INTERNAL_JTAG_DM && DEBUG) begin : gen_internal_jtag_dm
       logic        dmi_req_valid;
@@ -259,7 +272,8 @@ module cv32e40x_pf_subsys #(
       );
 
       cv32e40x_debug_module #(
-        .DM_REGION_START ( DM_REGION_START )
+        .DM_REGION_START ( DM_REGION_START ),
+        .DM_REGION_END   ( DM_REGION_END   )
       ) u_debug_module (
         .clk_i               ( clk_i                 ),
         .rst_ni              ( rst_ni                ),
@@ -287,12 +301,22 @@ module cv32e40x_pf_subsys #(
 
         .dm_data_req_i       ( dm_data_req           ),
         .dm_data_gnt_o       ( dm_data_gnt           ),
-        .dm_data_addr_i      ( core_data_addr        ),
-        .dm_data_we_i        ( core_data_we          ),
-        .dm_data_be_i        ( core_data_be          ),
-        .dm_data_wdata_i     ( core_data_wdata       ),
+        .dm_data_addr_i      ( arb_data_addr         ),
+        .dm_data_we_i        ( arb_data_we           ),
+        .dm_data_be_i        ( arb_data_be           ),
+        .dm_data_wdata_i     ( arb_data_wdata        ),
         .dm_data_rvalid_o    ( dm_data_rvalid        ),
-        .dm_data_rdata_o     ( dm_data_rdata         )
+        .dm_data_rdata_o     ( dm_data_rdata         ),
+
+        .sba_req_o           ( sba_req               ),
+        .sba_gnt_i           ( sba_gnt               ),
+        .sba_addr_o          ( sba_addr              ),
+        .sba_we_o            ( sba_we                ),
+        .sba_be_o            ( sba_be                ),
+        .sba_wdata_o         ( sba_wdata             ),
+        .sba_rvalid_i        ( sba_rvalid            ),
+        .sba_rdata_i         ( sba_rdata             ),
+        .sba_err_i           ( sba_err               )
       );
     end else begin : gen_external_raw_dm
       assign int_dm_debug_req      = 1'b0;
@@ -307,6 +331,11 @@ module cv32e40x_pf_subsys #(
       assign dm_data_gnt           = 1'b0;
       assign dm_data_rvalid        = 1'b0;
       assign dm_data_rdata         = 32'h0;
+      assign sba_req               = 1'b0;
+      assign sba_addr              = 32'h0;
+      assign sba_we                = 1'b0;
+      assign sba_be                = 4'h0;
+      assign sba_wdata             = 32'h0;
       wire _unused_jtag = &{1'b0, jtag_tck_i, jtag_tms_i, jtag_tdi_i, jtag_trstn_i};
     end
   endgenerate
@@ -323,15 +352,19 @@ module cv32e40x_pf_subsys #(
   // Blocks new AXI requests while ndmreset_o is high, waits for any in-flight
   // single-beat AXI transaction to finish cleanly, and then resets core + CLINT
   // so OpenOCD 'reset init' / 'ndmreset' sets debug_havereset_o reliably.
-  logic axi_instr_busy, axi_data_busy;
-  logic ndm_core_rst_nq;
-  logic core_rst_ni;
+  logic       axi_instr_busy, axi_data_busy;
+  logic [1:0] cpu_data_cnt_q;
+  logic       sba_pending_q;
+  logic       ndm_core_rst_nq;
+  logic       core_rst_ni;
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       ndm_core_rst_nq <= 1'b1;
     end else if (ndmreset_o) begin
-      if (!axi_instr_busy && !axi_data_busy) begin
+      if (!axi_instr_busy && !axi_data_busy && !dm_instr_rvalid &&
+          !dm_data_rvalid && !clint_data_rvalid &&
+          (cpu_data_cnt_q == 2'd0) && !sba_pending_q) begin
         ndm_core_rst_nq <= 1'b0;
       end
     end else begin
@@ -360,10 +393,10 @@ module cv32e40x_pf_subsys #(
 
         .clint_req_i    ( clint_data_req    ),
         .clint_gnt_o    ( clint_data_gnt    ),
-        .clint_addr_i   ( core_data_addr    ),
-        .clint_we_i     ( core_data_we      ),
-        .clint_be_i     ( core_data_be      ),
-        .clint_wdata_i  ( core_data_wdata   ),
+        .clint_addr_i   ( arb_data_addr     ),
+        .clint_we_i     ( arb_data_we       ),
+        .clint_be_i     ( arb_data_be       ),
+        .clint_wdata_i  ( arb_data_wdata    ),
         .clint_rvalid_o ( clint_data_rvalid ),
         .clint_rdata_o  ( clint_data_rdata  ),
 
@@ -399,15 +432,17 @@ module cv32e40x_pf_subsys #(
   logic sel_dm_instr;
   logic sel_dm_data;
   logic sel_clint_data;
+  logic arb_sel_sba;
+  logic arb_can_issue;
+  logic arb_data_req;
+  logic arb_data_gnt;
+  logic arb_data_rvalid;
+  logic [31:0] arb_data_rdata;
+  logic arb_data_err;
+  logic arb_data_exokay;
 
-  assign sel_dm_instr   = (INTERNAL_JTAG_DM && DEBUG) && core_instr_dbg &&
-                          (core_instr_addr >= DM_REGION_START) && (core_instr_addr <= DM_REGION_END);
-
-  assign sel_dm_data    = (INTERNAL_JTAG_DM && DEBUG) && core_data_dbg &&
-                          (core_data_addr >= DM_REGION_START) && (core_data_addr <= DM_REGION_END);
-
-  assign sel_clint_data = INTERNAL_CLINT && !sel_dm_data &&
-                          (core_data_addr >= CLINT_REGION_START) && (core_data_addr <= CLINT_REGION_END);
+  assign sel_dm_instr      = (INTERNAL_JTAG_DM && DEBUG) && core_instr_dbg &&
+                             (core_instr_addr >= DM_REGION_START) && (core_instr_addr <= DM_REGION_END);
 
   // Prevent out-of-order response hazards across target switches and drain AXI before ndmreset
   assign dm_instr_req      = core_instr_req &&  sel_dm_instr && !axi_instr_busy && !ndmreset_o;
@@ -418,20 +453,96 @@ module cv32e40x_pf_subsys #(
   assign core_instr_rdata  = dm_instr_rvalid ? dm_instr_rdata : axi_instr_rdata;
   assign core_instr_err    = dm_instr_rvalid ? 1'b0           : axi_instr_err;
 
-  assign dm_data_req       = core_data_req &&  sel_dm_data    && !axi_data_busy  && !clint_data_rvalid && !ndmreset_o;
-  assign clint_data_req    = core_data_req &&  sel_clint_data && !axi_data_busy  && !dm_data_rvalid    && !ndmreset_o;
-  assign axi_data_req      = core_data_req && !sel_dm_data    && !sel_clint_data && !dm_data_rvalid    && !clint_data_rvalid && !ndmreset_o;
+  // CPU LSU wins priority over Debug SBA by default so SBA steals zero active CPU cycles;
+  // a 16-cycle anti-starvation timer bounds SBA wait latency (< 45 cycles) if the CPU
+  // saturates the Data-OBI bus continuously back-to-back.
+  logic [3:0]  sba_wait_q;
+  logic        sba_starved;
+  logic        sba_hold_cpu;
 
-  assign core_data_gnt     = !ndmreset_o && (
+  assign sba_starved       = (sba_wait_q == 4'd15);
+  assign sba_hold_cpu      = sba_req && sba_starved && !sba_pending_q && !ndmreset_o;
+  assign arb_sel_sba       = sba_req && !sba_pending_q && !ndmreset_o &&
+                             (cpu_data_cnt_q == 2'd0) && (sba_starved || !core_data_req);
+  assign arb_can_issue     = !ndmreset_o && !sba_pending_q && (arb_sel_sba || !sba_hold_cpu);
+
+  assign arb_data_req      = (arb_sel_sba || (!sba_hold_cpu && core_data_req)) && arb_can_issue;
+  assign arb_data_addr     = arb_sel_sba ? sba_addr    : core_data_addr;
+  assign arb_data_we       = arb_sel_sba ? sba_we      : core_data_we;
+  assign arb_data_be       = arb_sel_sba ? sba_be      : core_data_be;
+  assign arb_data_wdata    = arb_sel_sba ? sba_wdata   : core_data_wdata;
+  assign arb_data_memtype  = arb_sel_sba ? 2'b00       : core_data_memtype;
+  assign arb_data_prot     = arb_sel_sba ? 3'b111      : core_data_prot;
+  assign arb_data_atop     = arb_sel_sba ? 6'h0        : core_data_atop;
+  assign arb_data_dbg      = arb_sel_sba ? 1'b0        : core_data_dbg;
+
+  assign sel_dm_data       = (INTERNAL_JTAG_DM && DEBUG) && arb_data_dbg &&
+                             (arb_data_addr >= DM_REGION_START) && (arb_data_addr <= DM_REGION_END);
+
+  assign sel_clint_data    = INTERNAL_CLINT && !sel_dm_data &&
+                             (arb_data_addr >= CLINT_REGION_START) && (arb_data_addr <= CLINT_REGION_END);
+
+  assign dm_data_req       = arb_data_req &&  sel_dm_data    && !axi_data_busy  && !clint_data_rvalid;
+  assign clint_data_req    = arb_data_req &&  sel_clint_data && !axi_data_busy  && !dm_data_rvalid;
+  assign axi_data_req      = arb_data_req && !sel_dm_data    && !sel_clint_data && !dm_data_rvalid    && !clint_data_rvalid;
+
+  assign arb_data_gnt      = arb_can_issue && (
                              sel_dm_data    ? (dm_data_gnt    && !axi_data_busy && !clint_data_rvalid) :
                              sel_clint_data ? (clint_data_gnt && !axi_data_busy && !dm_data_rvalid)    :
                                               (axi_data_gnt   && !dm_data_rvalid && !clint_data_rvalid));
 
-  assign core_data_rvalid  = dm_data_rvalid | clint_data_rvalid | axi_data_rvalid;
-  assign core_data_rdata   = dm_data_rvalid    ? dm_data_rdata    :
+  assign core_data_gnt     = !arb_sel_sba && core_data_req && arb_data_gnt;
+  assign sba_gnt           =  arb_sel_sba && arb_data_gnt;
+
+  assign arb_data_rvalid   = dm_data_rvalid | clint_data_rvalid | axi_data_rvalid;
+  assign arb_data_rdata    = dm_data_rvalid    ? dm_data_rdata    :
                              clint_data_rvalid ? clint_data_rdata : axi_data_rdata;
-  assign core_data_err     = (dm_data_rvalid || clint_data_rvalid) ? 1'b0 : axi_data_err;
-  assign core_data_exokay  = (dm_data_rvalid || clint_data_rvalid) ? 1'b0 : axi_data_exokay;
+  assign arb_data_err      = (dm_data_rvalid || clint_data_rvalid) ? 1'b0 : axi_data_err;
+  assign arb_data_exokay   = (dm_data_rvalid || clint_data_rvalid) ? 1'b0 : axi_data_exokay;
+
+  assign core_data_rvalid  = !sba_pending_q && arb_data_rvalid;
+  assign core_data_rdata   = arb_data_rdata;
+  assign core_data_err     = arb_data_err;
+  assign core_data_exokay  = arb_data_exokay;
+
+  assign sba_rvalid        =  sba_pending_q && arb_data_rvalid;
+  assign sba_rdata         = arb_data_rdata;
+  assign sba_err           = arb_data_err;
+
+  logic cpu_data_accept;
+  logic sba_data_accept;
+  assign cpu_data_accept   = core_data_req && core_data_gnt;
+  assign sba_data_accept   = sba_req && sba_gnt;
+
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      cpu_data_cnt_q <= 2'd0;
+      sba_pending_q  <= 1'b0;
+      sba_wait_q     <= 4'd0;
+    end else begin
+      if (!core_rst_ni) begin
+        cpu_data_cnt_q <= 2'd0;
+      end else begin
+        unique case ({cpu_data_accept, core_data_rvalid})
+          2'b10:   cpu_data_cnt_q <= cpu_data_cnt_q + 2'd1;
+          2'b01:   cpu_data_cnt_q <= cpu_data_cnt_q - 2'd1;
+          default: cpu_data_cnt_q <= cpu_data_cnt_q;
+        endcase
+      end
+
+      if (sba_data_accept) begin
+        sba_pending_q <= 1'b1;
+      end else if (sba_rvalid) begin
+        sba_pending_q <= 1'b0;
+      end
+
+      if (!sba_req || sba_data_accept || sba_pending_q || ndmreset_o) begin
+        sba_wait_q <= 4'd0;
+      end else if (sba_wait_q != 4'd15) begin
+        sba_wait_q <= sba_wait_q + 4'd1;
+      end
+    end
+  end
 
   // ---------------------------------------------------------------------------
   // Instruction & Data OBI-to-AXI4 Master Bridges
@@ -516,13 +627,13 @@ module cv32e40x_pf_subsys #(
 
     .obi_req_i        ( axi_data_req          ),
     .obi_gnt_o        ( axi_data_gnt          ),
-    .obi_addr_i       ( core_data_addr        ),
-    .obi_we_i         ( core_data_we          ),
-    .obi_be_i         ( core_data_be          ),
-    .obi_wdata_i      ( core_data_wdata       ),
-    .obi_memtype_i    ( core_data_memtype     ),
-    .obi_prot_i       ( core_data_prot        ),
-    .obi_atop_i       ( core_data_atop        ),
+    .obi_addr_i       ( arb_data_addr         ),
+    .obi_we_i         ( arb_data_we           ),
+    .obi_be_i         ( arb_data_be           ),
+    .obi_wdata_i      ( arb_data_wdata        ),
+    .obi_memtype_i    ( arb_data_memtype      ),
+    .obi_prot_i       ( arb_data_prot         ),
+    .obi_atop_i       ( arb_data_atop         ),
     .obi_rvalid_o     ( axi_data_rvalid       ),
     .obi_rdata_o      ( axi_data_rdata        ),
     .obi_err_o        ( axi_data_err          ),

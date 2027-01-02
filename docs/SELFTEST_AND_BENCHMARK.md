@@ -82,15 +82,16 @@ All three reference designs were synthesized, placed, routed, SmartPower-profile
 | **Microarchitecture** | 4-stage in-order (`IF/ID/EX/WB`), static branch prediction | 6-stage single-issue, 4-entry scoreboard, 32-entry BHT + 2-RAS | **6-stage dual-issue superscalar**, 8-entry speculative scoreboard, 32-BHT + 2-RAS |
 | **ISA & Hardware Security** | `RV32IMC` + `Zicsr` + `Zifencei` + `Zihpm` (`0` PMP) | `RV32IMCB` (`Zba/b/c/s`) + `Zcb` + `Zicsr` + `Zifencei` + `Zihpm` + `CV-X-IF` (`0` PMP) | `RV32IMCB` (`Zba/b/c/s`) + `Zcb` + `Zicsr` + `Zifencei` + `Zihpm` + `CV-X-IF` + **`8`-Entry PMP** |
 | **OBI Instruction Fetch Bus** | `32-bit` single-beat AXI4 | `32-bit` single-beat AXI4 | **`64-bit` (`2 × 32-bit` AXI4 `INCR` burst)** |
-| **Verified Fabric Clock / Post-Layout $F_{\max}$** | **`108.0 MHz`** / **`133.4 MHz`** (`+1.630 ns` slack) | **`90.0 MHz`** / **`104.9 MHz`** (`+1.439 ns` slack) | **`72.0 MHz`** / **`80.35 MHz`** (`+1.308 ns` slack) |
+| **Verified Fabric Clock / Post-Layout $F_{\max}$** | **`108.0 MHz`** / **`127.8 MHz`** (`+1.299 ns` slack) | **`90.0 MHz`** / **`103.5 MHz`** (`+1.318 ns` slack) | **`72.0 MHz`** / **`79.2 MHz`** (`+1.124 ns` slack) |
 | **Secondary (`*_ORIG`) Flavour Clock** | `78.0 MHz` *(Behavioral M-ext)* | `45.0 MHz` *(`cvxif_example_coprocessor`)* | `45.0 MHz` *(`cvxif_example_coprocessor`)* |
-| **CPU Core 4LUTs** *(`% of MPF300T`)* | **`7,760` (`2.59%`)** *(`6,473` w/o trigger)* | **`14,011` (`4.68%`)** *(`12,725` w/o `Zihpm`)* | **`28,083` (`9.38%`)** *(`26,773` w/o `Zihpm`)* |
+| **CPU Core 4LUTs** *(`% of MPF300T`)* | **`7,880` (`2.63%`)** *(`6,593` w/o trigger)* | **`14,051` (`4.69%`)** *(`12,766` w/o `Zihpm`)* | **`28,020` (`9.35%`)** *(`26,709` w/o `Zihpm`)* |
 | **CPU Core DFFs** *(`% of MPF300T`)* | **`2,695` (`0.90%`)** | **`4,017` (`1.34%`)** | **`6,290` (`2.10%`)** |
 | **CPU Core uSRAM / LSRAM / `MACC_PA` Math** | `0` uSRAM / `0` LSRAM / `4` Math | `12` uSRAM / `0` LSRAM / `4` Math | **`33` uSRAM** / `0` LSRAM / `4` Math |
-| **CPU Wrapper (`+ DM, JTAG, CLINT, AXI4`)** | `3,033` LUT / `930` DFF | `3,313` LUT / `947` DFF | `3,290` LUT / `1,011` DFF |
-| **Full RefDesign Total (`4LUT / DFF / LSRAM`)** | `14,360` (`4.79%`) / `6,262` / `17` *(33 KB)* | `21,689` (`7.24%`) / `8,216` / `33` *(65 KB)* | `35,728` (`11.93%`) / `10,567` / `33` *(65 KB)* |
-| **CPU Core Dynamic Power** *(`mW` & `mW/MHz`)* | **`37.64 mW`** (`0.35 mW/MHz`) | **`51.09 mW`** (`0.57 mW/MHz`) | **`80.43 mW`** (`1.12 mW/MHz`) |
-| **Full RefDesign Dynamic / Static / Total Power** | `86.61` / `120.27` / **`206.88 mW`** | `99.28` / `120.48` / **`219.76 mW`** | `123.50` / `120.48` / **`243.98 mW`** |
+| **CPU Wrapper (`+ DM/SBA, JTAG, CLINT, AXI4`)** | `3,384` LUT / `1,085` DFF | `3,800` LUT / `1,101` DFF | `3,615` LUT / `1,165` DFF |
+| **Full RefDesign Total (`4LUT / DFF / LSRAM`)** | `14,831` (`4.95%`) / `6,417` / `17` *(33 KB)* | `22,213` (`7.42%`) / `8,370` / `33` *(65 KB)* | `35,984` (`12.01%`) / `10,721` / `33` *(65 KB)* |
+| **CPU Core Dynamic Power** *(`mW` & `mW/MHz`)* | **`39.02 mW`** (`0.36 mW/MHz`) | **`50.36 mW`** (`0.56 mW/MHz`) | **`81.08 mW`** (`1.13 mW/MHz`) |
+| **Full RefDesign Dynamic / Static / Total Power** | `88.01` / `120.27` / **`208.28 mW`** | `101.83` / `120.48` / **`222.32 mW`** | `125.29` / `120.48` / **`245.78 mW`** |
+| **Zero-Halt Debug `SBA` (`3 KB` Live Upload Impact)** | `32/16/8b` (`14.6 KiB/s`, **`+0.006%` cyc**) | `32/16/8b` (`15.4 KiB/s`, **`0.000%` cyc**) | `32/16/8b` (`15.4 KiB/s`, **`+0.009%` cyc**) |
 | **Self-Test Verification (`g_selftest_report`)** | `12/12` (`0x0FFF`, `0xC0FFEE00`) | `14/14` (`0x3FFF`, `0xC0FFEE00`) | **`15/15` (`0x7FFF`, `0xC0FFEE00`, `+8-PMP`)** |
 | **Benchmark `arch_score_per_mhz` *(Release / Debug)*** | `78` | `77 / 82` | **`110 / 112` (`+43%` vs. `cv32a60x`/`40x`)** |
 | **Benchmark `family_perf_score` *(Wall-Clock)*** | **`842`** (`@ 108 MHz`) | `693 / 738` (`@ 90 MHz`) | **`792 / 806` (`@ 72 MHz`, `+14%` vs. `60x`)** |
